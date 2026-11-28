@@ -112,7 +112,7 @@ func _physics_process(delta: float) -> void:
 ## O que dá para ler: bichos, máquinas, o drone colega e o Faísca caído. Devolve [objeto, ponto no mundo].
 func _candidatos() -> Array:
 	var lista := []
-	for grupo in ["bichos", "maquinas", "amigos"]:
+	for grupo in ["bichos", "maquinas", "amigos", "cachorro"]:
 		for no in get_tree().get_nodes_in_group(grupo):
 			if no is Node3D and (no as Node3D).is_visible_in_tree():
 				var alto := 0.5
@@ -168,6 +168,8 @@ func _ficha(o) -> Dictionary:
 			"linhas": ["Mora no posto da base.", "Busca o robô quando ele desliga.", "Ninguém atira nele."]}
 	if o is AmigoRobo:
 		return (o as AmigoRobo).ficha()
+	if o is Node3D and (o as Node3D).has_meta("ficha"):  # os lugares dos robôs dormindo (AmigosNovos), o cachorro
+		return (o as Node3D).get_meta("ficha")
 	if o is Node3D and (o as Node3D).has_meta("robozinho"):
 		return {"nome": "Robozinho", "tipo": "robô · amigo",
 			"linhas": ["Mora na base e brinca no pátio.", "De vez em quando senta para jogar videogame.", "Ninguém atira neles."]}

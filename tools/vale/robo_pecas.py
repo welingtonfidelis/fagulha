@@ -1590,11 +1590,316 @@ class Aguia:
         sola(s, lado, larg=0.15, comp=0.2, y=-0.04)
 
 
+# ---------- os quatro robôs achados novos (2026-11-28) ----------
+# Os amigos do Comboio da Neve, do navio, da Boca do Degelo e do vilarejo (tools/vale/amigos.py tem o robô inteiro
+# de cada um, para o jogo). Aqui vai o jeito de cada um em peças, com o chapéu e a roupa, sem os objetos (a pá, a
+# vara, o regador e a sanfona ficam com eles).
+def meio_disco(nome, centro, r, esp, mat, pai, segs=20, rot=(0, 0, 0), bevel=0.006):
+    """Meia-lua de pé no plano XZ (o arco para cima), com espessura em Y."""
+    bm = bmesh.new()
+    frente, tras = [], []
+    for k in range(segs + 1):
+        a = math.pi * k / segs
+        frente.append(bm.verts.new((math.cos(a) * r, -esp * 0.5, math.sin(a) * r)))
+        tras.append(bm.verts.new((math.cos(a) * r, esp * 0.5, math.sin(a) * r)))
+    bm.faces.new(frente)
+    bm.faces.new(list(reversed(tras)))
+    for k in range(segs):
+        bm.faces.new((frente[k], frente[k + 1], tras[k + 1], tras[k]))
+    bm.faces.new((frente[segs], frente[0], tras[0], tras[segs]))
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    m = Matrix.Translation(centro) @ Matrix.Rotation(R(rot[2]), 4, "Z") @ Matrix.Rotation(R(rot[1]), 4, "Y") \
+        @ Matrix.Rotation(R(rot[0]), 4, "X")
+    bmesh.ops.transform(bm, matrix=m, verts=bm.verts)
+    return malha(nome, bm, mat, pai, bevel, 1)
+
+
+def estrela(nome, centro, r, esp, mat, pai, rot=(90, 0, 0)):
+    bm = bmesh.new()
+    pts = []
+    for k in range(10):
+        a = math.pi * 0.5 + k * math.pi / 5
+        rr = r if k % 2 == 0 else r * 0.45
+        pts.append((math.cos(a) * rr, math.sin(a) * rr))
+    f0 = [bm.verts.new((x, y, -esp * 0.5)) for x, y in pts]
+    f1 = [bm.verts.new((x, y, esp * 0.5)) for x, y in pts]
+    bm.faces.new(list(reversed(f0)))
+    bm.faces.new(f1)
+    for k in range(10):
+        bm.faces.new((f0[k], f0[(k + 1) % 10], f1[(k + 1) % 10], f1[k]))
+    m = Matrix.Translation(centro) @ Matrix.Rotation(R(rot[2]), 4, "Z") @ Matrix.Rotation(R(rot[1]), 4, "Y") \
+        @ Matrix.Rotation(R(rot[0]), 4, "X")
+    bmesh.ops.transform(bm, matrix=m, verts=bm.verts)
+    return malha(nome, bm, mat, pai, 0, 1)
+
+
+def entre(nome, a, b, r, mat, pai, segs=10, r2=None):
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    bm = bmesh.new()
+    q = d.to_track_quat("Z", "Y").to_matrix().to_4x4()
+    bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r, radius2=r if r2 is None else r2, depth=d.length,
+                          matrix=Matrix.Translation((a + b) * 0.5) @ q)
+    return malha(nome, bm, mat, pai, 0, 1)
+
+
+def listras(mat, zs, alt=0.022, nome="listra"):
+    """Faixas em volta do tronco, seguindo o afinamento dele (base 0,66 x 0,82 em z 0,48, topo 1 em z 0,67)."""
+    for z in zs:
+        f = (z - 0.48) / 0.19
+        caixa(nome, (0, 0, z), (0.27 * (0.66 + 0.34 * f) + 0.012, 0.20 * (0.82 + 0.18 * f) + 0.012, alt), mat, tronco, bevel=0.03, segs=2)
+
+
+def lenco(mat):
+    """O lenço amarrado no pescoço: a ponta em triângulo na frente e a volta."""
+    caixa("lenco", (0, -0.112, 0.632), (0.2, 0.018, 0.1), mat, tronco, base=(0.12, 1), rot=(-12, 0, 0), bevel=0.006)
+    cil("lenco_volta", (0, 0, 0.69), 0.07, 0.07, 0.03, mat, tronco, segs=14, bevel=0.008)
+
+
+def braco_liso(s, lado, placa, faixa, punho, mao_mat=None):
+    """Ombro e antebraço lisos na cor do conjunto, uma faixa no ombro e o punho de outra cor."""
+    om, lu = J["ombro" + lado], J["luva" + lado]
+    casca("ombro_p", (s * 0.218, 0, 0.645), (0.11, 0.125, 0.1), placa, om, topo=(0.8, 0.85), bevel=0.03)
+    caixa("ombro_listra", (s * 0.27, 0, 0.64), (0.014, 0.11, 0.05), faixa, om, bevel=0.004)
+    cil("braco", (s * 0.228, 0, 0.57), 0.026, 0.026, 0.10, JUNTA, om, rot=(0, s * -20, 0), segs=8)
+    casca("antebraco", (s * 0.262, -0.005, 0.435), (0.11, 0.125, 0.16), placa, lu, base=(1.18, 1.15), bevel=0.028)
+    caixa("punho_cor", (s * 0.262, -0.005, 0.372), (0.126, 0.142, 0.03), punho, lu, bevel=0.006)
+    cano(s, lado)
+    mao(s, lado, "punho", mat=mao_mat)
+
+
+def perna_bota(s, lado, calca, bota, pe, joelho=None, barra=None):
+    jo, to = J["joelho" + lado], J["tornozelo" + lado]
+    coxa(s, lado, mat=calca)
+    casca("bota", (s * 0.10, 0.0, 0.158), (0.12, 0.145, 0.17), bota, jo, base=(1.25, 1.2), bevel=0.028)
+    if joelho is not None:
+        caixa("joelho_p", (s * 0.097, -0.062, 0.262), (0.075, 0.04, 0.075), joelho, jo, topo=(0.65, 1), bevel=0.012)
+    if barra is not None:
+        caixa("barra", (s * 0.10, 0.0, 0.235), (0.128, 0.152, 0.02), barra, jo, bevel=0.005)
+    caixa("pe", (s * 0.10, -0.035, 0.04), (0.14, 0.24, 0.06), pe, to, topo=(0.85, 0.7), bevel=0.022)
+    esfera("bico_pe", (s * 0.10, -0.12, 0.04), (0.065, 0.06, 0.035), pe, to, u=16, v=8)
+    sola(s, lado, larg=0.15, comp=0.24, y=-0.035)
+
+
+class Foguista:
+    """Foguista: o maquinista do Comboio da Neve. Vermelho-tijolo, juntas pretas e latão; boné de maquinista azul
+    listrado de branco com os óculos de proteção na testa; lenço azul no pescoço; punhos de couro preto."""
+    nome = "Foguista"
+
+    @staticmethod
+    def cores():
+        return (cor("placa_foguista", (0.40, 0.07, 0.04), 0.0, 0.5), cor("detalhe_foguista", (0.045, 0.045, 0.05), 0.1, 0.5),
+                cor("laranja_foguista", (0.72, 0.50, 0.16), 0.8, 0.3))
+
+    @staticmethod
+    def extras():
+        return (cor("detalhe_foguista_bone", (0.06, 0.12, 0.30), 0.0, 0.7), cor("detalhe_foguista_lenco", (0.20, 0.42, 0.72), 0.0, 0.7),
+                cor("placa_foguista_listra", (0.80, 0.80, 0.78), 0.0, 0.5))
+
+    @staticmethod
+    def cabeca():
+        V, P, L = Foguista.cores()
+        B, A, W = Foguista.extras()
+        casco(V)
+        rosto()
+        cil("bone_copa", (0, 0.015, 1.12), 0.17, 0.19, 0.1, B, cabeca, segs=24, bevel=0.02)
+        esfera("bone_topo", (0, 0.015, 1.17), (0.19, 0.19, 0.045), B, cabeca, 24, 10)
+        for k in range(8):
+            a = k * math.tau / 8 + math.pi / 8
+            caixa("bone_listra", (math.sin(a) * 0.183, 0.015 - math.cos(a) * 0.183, 1.125), (0.014, 0.006, 0.09), W, cabeca,
+                  rot=(0, 0, math.degrees(a)), bevel=0.002)
+        cil("bone_aba", (0, -0.175, 1.075), 0.11, 0.11, 0.014, B, cabeca, rot=(-10, 0, 0), segs=20, bevel=0.005)
+        cil("oculos_tira", (0, 0.015, 1.1), 0.176, 0.178, 0.022, P, cabeca, segs=24, bevel=0.003)
+        for s in (1, -1):
+            cil("oculos_aro", (s * 0.048, -0.17, 1.14), 0.036, 0.036, 0.03, L, cabeca, rot=(80, 0, 0), segs=16, bevel=0.005)
+            cil("oculos_vidro", (s * 0.048, -0.186, 1.143), 0.027, 0.027, 0.004, VIDRO, cabeca, rot=(80, 0, 0), segs=16, bevel=0)
+
+    @staticmethod
+    def tronco_():
+        V, P, L = Foguista.cores()
+        B, A, W = Foguista.extras()
+        pelve(P)
+        casca("tronco_p", (0, 0, 0.575), (0.27, 0.2, 0.19), V, tronco, base=(0.66, 0.82), bevel=0.035)
+        listras(P, (0.5,), alt=0.03, nome="cinto")
+        caixa("fivela", (0, -0.098, 0.5), (0.05, 0.012, 0.036), L, tronco, bevel=0.004)
+        nucleo(y=-0.1, z=0.56, aro=P, anel=L)
+        lenco(A)
+        cil("gola", (0, 0.005, 0.683), 0.1, 0.11, 0.026, P, tronco, segs=14, bevel=0.005)
+
+    @staticmethod
+    def braco(s, lado):
+        V, P, L = Foguista.cores()
+        braco_liso(s, lado, V, L, P, mao_mat=P)
+
+    @staticmethod
+    def perna(s, lado):
+        V, P, L = Foguista.cores()
+        perna_bota(s, lado, P, V, P, joelho=L)
+
+
+class Marujo:
+    """Marujo: o robô do navio encalhado. Branco com listras azul-marinho no peito, quepe de capitão (topo branco,
+    faixa azul, pala preta e a âncora de latão), cachecol vermelho; calça azul e sapato preto."""
+    nome = "Marujo"
+
+    @staticmethod
+    def cores():
+        return (cor("placa_marujo", (0.74, 0.75, 0.73), 0.0, 0.5), cor("detalhe_marujo", (0.02, 0.05, 0.20), 0.05, 0.45),
+                cor("laranja_marujo", (0.62, 0.05, 0.04), 0.0, 0.5))
+
+    @staticmethod
+    def extras():
+        return (cor("detalhe_marujo_pala", (0.03, 0.03, 0.035), 0.0, 0.5), cor("laranja_marujo_latao", (0.72, 0.50, 0.16), 0.85, 0.3))
+
+    @staticmethod
+    def cabeca():
+        W, N, V = Marujo.cores()
+        K, O = Marujo.extras()
+        casco(W)
+        rosto()
+        cil("quepe_faixa", (0, 0.01, 1.115), 0.18, 0.185, 0.07, N, cabeca, segs=24, bevel=0.01)
+        cil("quepe_topo", (0, 0.025, 1.17), 0.225, 0.215, 0.05, W, cabeca, rot=(6, 0, 0), segs=26, bevel=0.02)
+        cil("quepe_pala", (0, -0.19, 1.085), 0.13, 0.13, 0.014, K, cabeca, rot=(-14, 0, 0), segs=20, bevel=0.005)
+        caixa("ancora", (0, -0.192, 1.12), (0.014, 0.008, 0.05), O, cabeca, bevel=0.002)
+        caixa("ancora_braco", (0, -0.192, 1.103), (0.045, 0.008, 0.012), O, cabeca, bevel=0.002)
+        cil("ancora_aro", (0, -0.192, 1.15), 0.012, 0.012, 0.008, O, cabeca, rot=(90, 0, 0), segs=10, bevel=0)
+
+    @staticmethod
+    def tronco_():
+        W, N, V = Marujo.cores()
+        pelve(N)
+        casca("tronco_p", (0, 0, 0.575), (0.27, 0.2, 0.19), W, tronco, base=(0.66, 0.82), bevel=0.035)
+        listras(N, (0.52, 0.575, 0.63))
+        nucleo(y=-0.1, z=0.548, aro=N, anel=V)
+        cil("cachecol", (0, 0, 0.695), 0.105, 0.1, 0.05, V, tronco, segs=18, bevel=0.012)
+        caixa("cachecol_ponta", (0.07, -0.11, 0.62), (0.05, 0.02, 0.13), V, tronco, rot=(-10, 0, -8), bevel=0.008)
+
+    @staticmethod
+    def braco(s, lado):
+        W, N, V = Marujo.cores()
+        braco_liso(s, lado, W, N, N, mao_mat=W)
+
+    @staticmethod
+    def perna(s, lado):
+        W, N, V = Marujo.cores()
+        K, O = Marujo.extras()
+        perna_bota(s, lado, N, N, K, barra=W)
+
+
+class Jardineiro:
+    """Jardineiro: o robô da Boca do Degelo. Verde-musgo e terracota; chapéu de palha com fita e uma flor branca;
+    avental de lona com bolso e a pazinha (o núcleo fica no peito do avental); luvas e botas de borracha amarelas."""
+    nome = "Jardineiro"
+
+    @staticmethod
+    def cores():
+        return (cor("placa_jardineiro", (0.20, 0.32, 0.11), 0.0, 0.55), cor("detalhe_jardineiro", (0.50, 0.21, 0.08), 0.0, 0.6),
+                cor("laranja_jardineiro", (0.85, 0.65, 0.10), 0.0, 0.4))
+
+    @staticmethod
+    def extras():
+        return (cor("placa_jardineiro_palha", (0.78, 0.60, 0.28), 0.0, 0.85), cor("placa_jardineiro_lona", (0.62, 0.50, 0.34), 0.0, 0.9),
+                cor("placa_jardineiro_petala", (0.85, 0.85, 0.82), 0.0, 0.5), cor("detalhe_jardineiro_cabo", (0.50, 0.33, 0.16), 0.0, 0.75))
+
+    @staticmethod
+    def cabeca():
+        M, T, Y = Jardineiro.cores()
+        P, L, B, C = Jardineiro.extras()
+        casco(M)
+        rosto()
+        cil("chapeu_aba", (0, 0.01, 1.085), 0.33, 0.32, 0.018, P, cabeca, segs=32, bevel=0.006)
+        cil("chapeu_copa", (0, 0.01, 1.15), 0.175, 0.15, 0.12, P, cabeca, segs=26, bevel=0.02)
+        cil("chapeu_fita", (0, 0.01, 1.112), 0.178, 0.175, 0.03, T, cabeca, segs=26, bevel=0.004)
+        for k in range(5):
+            a = k * math.tau / 5
+            esfera("petala", (0.13 + math.cos(a) * 0.022, -0.115, 1.115 + math.sin(a) * 0.022), (0.018, 0.008, 0.018), B, cabeca, 12, 8)
+        esfera("miolo", (0.13, -0.122, 1.115), (0.012, 0.008, 0.012), Y, cabeca, 10, 6)
+
+    @staticmethod
+    def tronco_():
+        M, T, Y = Jardineiro.cores()
+        P, L, B, C = Jardineiro.extras()
+        pelve(T)
+        casca("tronco_p", (0, 0, 0.575), (0.27, 0.2, 0.19), M, tronco, base=(0.66, 0.82), bevel=0.035)
+        caixa("avental", (0, -0.112, 0.5), (0.22, 0.016, 0.3), L, tronco, base=(1.1, 1), rot=(-4, 0, 0), bevel=0.01)
+        caixa("bolso", (0.0, -0.125, 0.43), (0.12, 0.012, 0.07), T, tronco, bevel=0.006)
+        entre("pazinha", (0.03, -0.13, 0.44), (0.05, -0.13, 0.53), 0.008, C, tronco)
+        for s in (1, -1):
+            entre("alca", (s * 0.08, -0.115, 0.645), (s * 0.08, 0.1, 0.665), 0.008, L, tronco)
+        nucleo(y=-0.126, z=0.585, aro=T, anel=Y)
+        cil("gola", (0, 0.005, 0.683), 0.1, 0.11, 0.026, T, tronco, segs=14, bevel=0.005)
+
+    @staticmethod
+    def braco(s, lado):
+        M, T, Y = Jardineiro.cores()
+        braco_liso(s, lado, M, T, Y, mao_mat=Y)
+
+    @staticmethod
+    def perna(s, lado):
+        M, T, Y = Jardineiro.cores()
+        perna_bota(s, lado, T, Y, Y, joelho=M)
+
+
+class Sanfoneiro:
+    """Sanfoneiro: o robô do vilarejo. Roxo, mostarda e creme; chapéu de couro de meia-lua com estrelinhas e a aba
+    clara; lenço vermelho; botas de couro."""
+    nome = "Sanfoneiro"
+
+    @staticmethod
+    def cores():
+        return (cor("placa_sanfoneiro", (0.24, 0.10, 0.33), 0.0, 0.5), cor("detalhe_sanfoneiro", (0.75, 0.52, 0.06), 0.1, 0.45),
+                cor("laranja_sanfoneiro", (0.80, 0.76, 0.66), 0.0, 0.5))
+
+    @staticmethod
+    def extras():
+        return (cor("detalhe_sanfoneiro_couro", (0.36, 0.20, 0.09), 0.0, 0.7), cor("detalhe_sanfoneiro_couro_claro", (0.72, 0.52, 0.26), 0.0, 0.7),
+                cor("laranja_sanfoneiro_lenco", (0.62, 0.05, 0.04), 0.0, 0.5))
+
+    @staticmethod
+    def cabeca():
+        R_, M, C = Sanfoneiro.cores()
+        K, Kc, V = Sanfoneiro.extras()
+        casco(R_)
+        rosto()
+        esfera("chapeu_copa", (0, 0.02, 1.1), (0.19, 0.2, 0.12), K, cabeca, 24, 12)
+        aba = cil("chapeu_aba", (0, 0.02, 1.05), 0.25, 0.25, 0.018, K, cabeca, segs=32, bevel=0.005)
+        aba.scale = (1.08, 1.0, 1.0)
+        meio_disco("chapeu_meia_lua", (0, -0.21, 1.05), 0.27, 0.025, K, cabeca, rot=(-12, 0, 0))
+        meio_disco("chapeu_meia_lua_tras", (0, 0.25, 1.05), 0.2, 0.025, K, cabeca, rot=(12, 0, 0))
+        meio_disco("chapeu_borda", (0, -0.224, 1.05), 0.255, 0.006, Kc, cabeca, rot=(-12, 0, 0), bevel=0)
+        meio_disco("chapeu_miolo", (0, -0.228, 1.05), 0.235, 0.006, K, cabeca, rot=(-12, 0, 0), bevel=0)
+        for x, z, r in ((0, 1.25, 0.03), (-0.12, 1.2, 0.022), (0.12, 1.2, 0.022), (-0.19, 1.11, 0.018), (0.19, 1.11, 0.018)):
+            estrela("estrela", (x, -0.236 + (z - 1.05) * 0.208, z - 0.01), r, 0.008, Kc, cabeca, rot=(78, 0, 0))
+
+    @staticmethod
+    def tronco_():
+        R_, M, C = Sanfoneiro.cores()
+        K, Kc, V = Sanfoneiro.extras()
+        pelve(M)
+        casca("tronco_p", (0, 0, 0.575), (0.27, 0.2, 0.19), R_, tronco, base=(0.66, 0.82), bevel=0.035)
+        listras(M, (0.5,), alt=0.03, nome="cinto")
+        nucleo(y=-0.1, z=0.555, aro=M, anel=C)
+        lenco(V)
+        cil("gola", (0, 0.005, 0.683), 0.1, 0.11, 0.026, M, tronco, segs=14, bevel=0.005)
+
+    @staticmethod
+    def braco(s, lado):
+        R_, M, C = Sanfoneiro.cores()
+        braco_liso(s, lado, R_, M, C, mao_mat=C)
+
+    @staticmethod
+    def perna(s, lado):
+        R_, M, C = Sanfoneiro.cores()
+        K, Kc, V = Sanfoneiro.extras()
+        perna_bota(s, lado, M, R_, K, joelho=C)
+
+
 CONJUNTOS = {"besouro": Besouro, "gato": Gato, "urso": Urso, "cachorro": Cachorro, "caldeira": Caldeira,
              "majestade": Majestade, "lucano": Lucano, "cavaleiro": Cavaleiro, "enfermeira": Enfermeira,
              "samurai": Samurai, "marinheiro": Marinheiro, "sabre": Sabre, "solar": Solar,
              "mergulhador": Mergulhador, "antigo": Antigo,
-             "touro": Touro, "mago": Mago, "aguia": Aguia}
+             "touro": Touro, "mago": Mago, "aguia": Aguia,
+             "foguista": Foguista, "marujo": Marujo, "jardineiro": Jardineiro, "sanfoneiro": Sanfoneiro}
 SLOTS = ("cabeca", "tronco", "bracoE", "bracoD", "pernaE", "pernaD")
 
 

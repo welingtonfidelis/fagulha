@@ -29,6 +29,8 @@ const PLANTAS := [["q_flor_a", 0.55], ["q_planta_b", 0.5], ["q_flor_c", 0.55], [
 	["q_flor_b", 0.55], ["q_planta_d", 0.48], ["q_flor_d", 0.55], ["q_cogumelo", 0.5]]
 
 static var na_bussola: Array = []  # posições das sementes ainda no chão
+## Com o jardineiro morando na base ele rega o canteiro, e as plantas crescem no dobro do passo (AmigoRobo, doc §170).
+static var rega := 0.0
 
 var mapa: Vale
 var armadura: Armadura
@@ -311,10 +313,10 @@ func _canteiro_perto() -> bool:
 func _process(delta: float) -> void:
 	if armadura == null:
 		return
-	# crescer: horas do dia do jogo (a chuva dobra o passo)
+	# crescer: horas do dia do jogo (a chuva dobra o passo, e o jardineiro também)
 	var ciclo := CicloDia.atual
 	if ciclo and not plantas.is_empty():
-		var horas := delta * 24.0 / (ciclo.minutos_por_dia * 60.0) * (1.0 + ciclo.chuva)
+		var horas := delta * 24.0 / (ciclo.minutos_por_dia * 60.0) * (1.0 + ciclo.chuva + Horta.rega)
 		var mudou := false
 		for i in plantas.size():
 			var antes := crescido(i)

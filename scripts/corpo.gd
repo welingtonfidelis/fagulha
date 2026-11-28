@@ -38,12 +38,19 @@ const CONJUNTOS := [
 	["cavaleiro", "Cavaleiro", "Cavaleiro", 15], ["touro", "Touro", "Touro", 16],
 	["mago", "Mago", "Mago", 17], ["aguia", "Águia", "Águia", 18],
 	["antigo", "Antigo", "Antigo", 0], ["mergulhador", "Mergulhador", "Mergulhador", 0],
+	["foguista", "Foguista", "Foguista", 0], ["marujo", "Marujo", "Marujo", 0],
+	["jardineiro", "Jardineiro", "Jardineiro", 0], ["sanfoneiro", "Sanfoneiro", "Sanfoneiro", 0],
 ]
 ## Os conjuntos dos robôs achados (2026-11-23): o robô de cada um (o índice em RoboAntigo.ROBOS), a figura do
 ## lugar onde ele está (o cartão fechado mostra) e o lugar escrito.
 const ACHADOS := {
 	"antigo": {"robo": 0, "icone": "lua", "lugar": "no Observatório"},
 	"mergulhador": {"robo": 1, "icone": "barbatanas", "lugar": "no fundo da Represa"},
+	# os quatro de 2026-11-28 (scripts/vale/amigos_novos.gd acorda cada um do jeito dele)
+	"foguista": {"robo": 2, "icone": "trem", "lugar": "no Comboio da Neve"},
+	"marujo": {"robo": 3, "icone": "navio", "lugar": "no navio encalhado"},
+	"jardineiro": {"robo": 4, "icone": "floco", "lugar": "na Boca do Degelo"},
+	"sanfoneiro": {"robo": 5, "icone": "nota", "lugar": "no vilarejo"},
 }
 ## A cor de cada conjunto (o material da primeira cor de `cores()` em tools/vale/robo_pecas.py): com o tronco de um
 ## conjunto, os detalhes da mochila, as abas das costas e as peças das melhorias vão nela, no lugar do azul
@@ -52,7 +59,8 @@ const COR := {"besouro": "detalhe_besouro", "gato": "detalhe_gato", "urso": "pla
 	"caldeira": "placa_caldeira", "majestade": "placa_majestade", "lucano": "placa_lucano", "cavaleiro": "placa_cavaleiro",
 	"enfermeira": "placa_enfermeira", "samurai": "placa_samurai", "marinheiro": "placa_marinheiro", "sabre": "placa_sabre",
 	"solar": "placa_solar", "mergulhador": "placa_mergulhador", "antigo": "placa_antigo",
-	"touro": "placa_touro", "mago": "placa_mago", "aguia": "detalhe_aguia"}
+	"touro": "placa_touro", "mago": "placa_mago", "aguia": "detalhe_aguia",
+	"foguista": "placa_foguista", "marujo": "detalhe_marujo", "jardineiro": "placa_jardineiro", "sanfoneiro": "placa_sanfoneiro"}
 ## Os conjuntos com rabo (o rabo vem no tronco; o jogo balança parado e estica correndo e voando).
 const COM_RABO := ["gato", "cachorro", "sabre", "touro"]
 

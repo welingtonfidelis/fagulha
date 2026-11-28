@@ -5667,3 +5667,80 @@ Nove animações para o robô parado: conferir a arma, olhar em volta, testar o 
    - com as barbatanas chega em uns 3 s em todos os casos (mira torta, analógico a 90%, de lado);
    - soltando o analógico a 6 m do robô, desliza até ele e o convite fica na tela;
    - sem as barbatanas não passa dos 15 m.
+
+## 170. Mais amigos: quatro robôs, o cachorrinho voador e o mural (2026-11-28)
+
+O filho do usuário adorou achar robôs pela ilha e levá-los para a base, e chama esses robôs de "amigos". O usuário pediu mais deles e um cachorro que voe, porque o robô passa grande parte do jogo voando. Antes de implementar, os rascunhos de cada um foram aprovados. Falta o usuário aprovar as fotos do jogo; as baterias rodam depois do "está bom".
+
+### Os quatro robôs da terra nova (`scripts/vale/amigos_novos.gd`)
+
+Cada um dorme no seu lugar e acorda de um jeito. Um ícone flutua em cima (a chama, o caixote, o floco, o sino) e qualquer arma serve, então ninguém precisa ler. Acordado, ele levanta, acena, e a lembrança abre (`RoboAntigo.achar_robo`). Os lugares respeitam os 50 m entre coisas para achar (`PontosIlha`), e por isso três mudaram em relação ao rascunho:
+
+- **Foguista (Comboio da Neve):** a cabine da locomotiva da KayKit é maciça, então ele dorme congelado ao lado de uma fornalha de reserva, 13 m à frente da locomotiva, fora da sombra dela. A fornalha esquenta com o robô perto de jatos ligados, com tiros, golpes e o mergulho. Cheia, o fogo pega, a chaminé solta fumaça, a neve dele some e ele acorda. A fornalha fica acesa depois.
+- **Marujo (navio encalhado):** a lembrança do Faísca mora no porão, então ele fica na areia depois da ponta do contêiner azul, debaixo de quatro caixotes, com a mão de fora acenando devagar. Cada caixote quebra com um acerto, em tábuas que caem e somem.
+- **Jardineiro (Boca do Degelo):** num bloco de gelo no salão, segurando o vaso da flor azul da gruta. Cada acerto racha o gelo; no sexto ele se parte e o jardineiro ergue o vaso. O bloco tem arestas brancas, porque na gruta azul o gelo sumia.
+- **Sanfoneiro (vilarejo):** a porta da oficina (lembrança do Faísca) fica a 31 m do banco da praça, então ele dorme num banco da rua de trás, a 53 m dela, com a sanfona no colo e uns "z" subindo. Três sinos coloridos ficam em postes na porta das casas de perto. Tocar cada um (agir perto ou um tiro) faz ele mexer a cabeça; com os três, ele acorda. O capim não cobre o banco nem os postes (`CapimVivo.batidos`).
+
+Os alvos respondem às chamadas do grupo "maquinas" (classe `AmigosNovos.Alvo`), mas sempre contam como desligados. O scanner lê a ficha deles pelo `meta` "ficha".
+
+As lembranças do foguista, do marujo e do sanfoneiro foram ajustadas aos lugares. A do marujo mudou de título: "O que salvou a carga".
+
+### Os quatro na base (`AmigoRobo`)
+
+- **Foguista:** cuida da fogueira com a pá (faíscas quando ela está acesa) e fica com o fogo a noite toda.
+- **Marujo:** pesca no riacho (linha, boia e peixe que pula) e senta nos bancos.
+- **Jardineiro:** rega a horta (a horta cresce mais rápido com ele, `Horta.rega`) e cuida do canteiro de flores que plantou na frente dela, com o vaso da flor azul.
+- **Sanfoneiro:** toca no toco da fogueira.
+- **A festa:** do anoitecer às 23h30, sem chuva e com o sanfoneiro em casa, todos vão para a fogueira. Ele toca, os outros dançam no compasso da sanfona (`AmigoRobo.batida`), o antigo e o mergulhador sentam nos bancos.
+
+### O cachorrinho voador (`scripts/vale/cachorro_voador.gd`)
+
+O modelo vem de `tools/vale/cachorro.py`: voo A, com jatinhos nas patas; escala 0,8. A casinha fica do lado do sofá.
+
+- **Solto, nas Fontes Quentes:** brinca em volta do gêiser e, quando ele jorra, sobe no jato. Com o robô chegando, faz a reverência de brincar e foge num pulinho de jato. Depois de cada fuga, fica 2 s parado: é pega-pega. Três toques (corações e latido) abrem a lembrança dele, e ele passa a ir junto.
+- **Amigo:**
+  - trota do lado, aos pulinhos (o capim do vale é mais alto que ele);
+  - voa do lado com orelhas e rabo para trás;
+  - paira quando o robô paira ou nada;
+  - deita na frente do banco quando o robô senta;
+  - espera do lado de fora da Fundição;
+  - de noite, com o robô na base, dorme na casinha;
+  - late três vezes e corre até o que falta achar a menos de 26 m (peças, lembranças, sementes, robôs dormindo), no máximo uma vez por minuto para cada coisa.
+- Não é do grupo "amigos": não senta nos bancos nem dança. O save guarda `cachorro: {"amigo": true}`.
+
+### O mural dos amigos (`scripts/vale/mural_amigos.gd`)
+
+Um quadro de cortiça (escala 0,85) no lugar do quadro grande em cima do sofá, com uma foto para cada um dos dez amigos. O desenho do Faísca passou para o lado. A arte é de `tools/mural_amigos.py`.
+
+- Quem ainda não foi achado é uma silhueta com a figura do lugar.
+- Com o robô a 7,5 m do mural, cada amigo novo ganha a foto colorida: um brilho, um pulinho da foto, o som de festa e mais um ponto aceso na fita de baixo.
+- O save guarda a lista em "mural".
+- Com os dez, toda festa na fogueira tem fogos de artifício: um foguete a cada 4 a 8 s, que sobe do campo e estoura numa bola de cor.
+
+### Sons e ferramentas
+
+- **Sons novos** (sintetizados em `tools/sons_amigos.py`): latidos, coração, sinos, a sanfona em laço, festa, apito, fornalha, gelo rachando e quebrando, caixote e fogos.
+- **Ferramentas de foto** (todas com `-- --teste-vale <pasta>/`):
+  - `tools/fotos_amigos_novos.gd`, com `so_lugares` ou `so_base`;
+  - `tools/fotos_cachorro.gd`;
+  - `tools/fotos_mural.gd`.
+
+### Cor dos amigos ao sol
+
+O quepe branco do marujo, o chapéu de palha do jardineiro e o cachorro estouravam num clarão quando o sol batia de cima. O claro passava do limite do brilho da cena.
+
+- `AmigoRobo.pintar` agora põe um teto no canal mais claro de cada cor: `TETO_CLARO` 0,8 em sRGB, mantendo o tom.
+- Vale para todos os amigos, para o cachorro e para a casinha. O antigo e o mergulhador ficam um pouco menos brancos que o robô do jogador.
+- O cachorro também tem pouca borda clara (0,04 em vez de 0,18).
+
+### O antigo e o jardineiro na horta
+
+Os dois cuidam do canteiro de plantar. O antigo fica agachado nas covas do meio; o jardineiro rega as das pontas, andando ao longo do canteiro. Juntos ali, eles se trombavam.
+
+- `AmigoRobo.horta_ocupada(tipo)` diz se o outro está no canteiro ou indo para ele.
+- Com o antigo nas covas, o jardineiro troca a rega pelas flores. Com o jardineiro regando, o antigo escolhe o campo ou o banco.
+- A bateria do vale ganhou o ponto 49:
+  - os quatro acordam pelo desafio e vão morar na base;
+  - a horta sem trombada;
+  - o cachorro vira amigo no 3º toque;
+  - o mural mostra as fotos.

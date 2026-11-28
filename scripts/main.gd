@@ -39,6 +39,9 @@ var tiro: Tiro
 var sol: DirectionalLight3D
 var farol: FarolFinal
 var robo_antigo: RoboAntigo
+var amigos_novos: AmigosNovos
+var cachorro: CachorroVoador
+var mural: MuralAmigos
 var acoes: AcoesLugar
 var minis: MiniRobos
 var cartao_peca: CartaoPeca
@@ -576,6 +579,32 @@ func _ready() -> void:
 			robo_antigo.memorias = memorias
 			robo_antigo.pecas = pecas
 			add_child(robo_antigo)
+			amigos_novos = AmigosNovos.new()
+			amigos_novos.name = "AmigosNovos"
+			amigos_novos.armadura = armadura
+			amigos_novos.hud = hud
+			amigos_novos.robos = robo_antigo
+			amigos_novos.mapa = pecas.mapa
+			add_child(amigos_novos)
+			cachorro = CachorroVoador.new()
+			cachorro.name = "CachorroVoador"
+			cachorro.armadura = armadura
+			cachorro.hud = hud
+			cachorro.memorias = memorias
+			cachorro.pecas = pecas
+			cachorro.robos = robo_antigo
+			cachorro.mapa = pecas.mapa
+			add_child(cachorro)
+			mural = MuralAmigos.new()
+			mural.name = "MuralAmigos"
+			mural.armadura = armadura
+			mural.hud = hud
+			mural.robos = robo_antigo
+			mural.minis = minis
+			mural.ninho = ninho
+			mural.raposa = raposa_amiga
+			mural.cachorro = cachorro
+			add_child(mural)
 	if ilha is Vale and memorias:
 		farol = FarolFinal.new()
 		farol.name = "FarolFinal"
@@ -634,7 +663,7 @@ func _ready() -> void:
 		historia.drone = drone
 		historia.ciclo = ciclo
 		historia.mapa = ilha as Vale
-		historia.parar = [locais, pecas, dicas_no, inimigos, fundicao, acoes, minis, ninho, torre, robo_antigo, farol, oficina, scanner, cenas_vista, musica, rotas, acampamentos, procurados, horta]
+		historia.parar = [locais, pecas, dicas_no, inimigos, fundicao, acoes, minis, ninho, torre, robo_antigo, amigos_novos, cachorro, farol, oficina, scanner, cenas_vista, musica, rotas, acampamentos, procurados, horta]
 		for c in get_children():
 			if c is LimiteMar or c is Mecha:
 				historia.parar.append(c)
@@ -1001,6 +1030,8 @@ func _anotar_pontos() -> void:
 		for i in robo_antigo.estatuas.size():
 			if robo_antigo.estatuas[i] and is_instance_valid(robo_antigo.estatuas[i]):
 				PontosIlha.anotar("robo:%d" % i, robo_antigo.estatuas[i].global_position)
+	if cachorro and not cachorro.amigo and cachorro.geiser:
+		PontosIlha.anotar("cachorro", cachorro.geiser.global_position)
 	if minis:
 		PontosIlha.anotar("robozinhos", minis.no_escuro)
 	if torre:

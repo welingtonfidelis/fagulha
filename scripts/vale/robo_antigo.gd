@@ -14,8 +14,15 @@ extends Node3D
 
 const V1 := "res://assets/vale/robo_v1.glb"
 const V3 := "res://assets/vale/robo_v3.glb"
-## [chave no save, modelo, lembrança]
-const ROBOS := [["robo_antigo", V1, "robo_antigo"], ["robo_mergulhador", V3, "robo_mergulhador"]]
+## [chave no save, modelo, lembrança]. Do 2 em diante, os de 2026-11-28: cada um acorda de um jeito (AmigosNovos
+## monta o lugar, o desafio e o robô dormindo, e chama `achar_robo`).
+const ROBOS := [["robo_antigo", V1, "robo_antigo"], ["robo_mergulhador", V3, "robo_mergulhador"],
+	["robo_foguista", "res://assets/vale/amigos/foguista.glb", "robo_foguista"],
+	["robo_marujo", "res://assets/vale/amigos/marujo.glb", "robo_marujo"],
+	["robo_jardineiro", "res://assets/vale/amigos/jardineiro.glb", "robo_jardineiro"],
+	["robo_sanfoneiro", "res://assets/vale/amigos/sanfoneiro.glb", "robo_sanfoneiro"]]
+## O tipo do AmigoRobo de cada um, na ordem de ROBOS.
+const TIPOS := ["antigo", "mergulhador", "foguista", "marujo", "jardineiro", "sanfoneiro"]
 const PERTO := 3.0
 const VAGA_NOVO := 2
 # a correnteza da comporta
@@ -34,9 +41,9 @@ var armadura: Armadura
 var hud: Hud
 var memorias: Memorias
 var pecas: PecasMundo
-var achados: Array[bool] = [false, false]
-var estatuas: Array[Node3D] = [null, null]  # cada robô no lugar dele, enquanto não foi achado
-var amigos: Array[AmigoRobo] = [null, null]  # cada robô achado, morando na base
+var achados: Array[bool] = [false, false, false, false, false, false]
+var estatuas: Array[Node3D] = [null, null, null, null, null, null]  # cada robô no lugar dele, enquanto não foi achado
+var amigos: Array[AmigoRobo] = [null, null, null, null, null, null]  # cada robô achado, morando na base
 var comporta := Vector3.INF  # no mundo: de onde a correnteza sai
 var _dica_minha := ""
 var _nadando_t := 0.0  # há quanto tempo o robô nada sem parar (quem cai do ar em cima da comporta ainda não conta)
@@ -190,13 +197,13 @@ func _por_na_represa() -> void:
 		"joelhoE": Vector3(22, 0, 0), "joelhoD": Vector3(10, 0, 0), "dedosE": Vector3(100, 0, 0), "dedosD": Vector3(100, 0, 0)})
 
 
-## O robô `k` achado, morando na base (o antigo) ou na água mais perto dela (o mergulhador).
+## O robô `k` achado, morando na base (o antigo e os de 2026-11-28) ou na água mais perto dela (o mergulhador).
 func _por_amigo(k: int) -> void:
 	if amigos[k] and is_instance_valid(amigos[k]):
 		return
 	var a := AmigoRobo.new()
-	a.name = "Amigo" + ("Antigo" if k == 0 else "Mergulhador")
-	a.tipo = "antigo" if k == 0 else "mergulhador"
+	a.tipo = TIPOS[k]
+	a.name = "Amigo" + a.tipo.capitalize()
 	a.armadura = armadura
 	a.mapa = pecas.mapa
 	add_child(a)
@@ -288,7 +295,7 @@ func _process(_delta: float) -> void:
 	var p := armadura.global_position
 	var livre: bool = not armadura.em_pane and not armadura.travado
 	if livre:
-		for k in ROBOS.size():
+		for k in 2:  # os outros acordam cada um do seu jeito (AmigosNovos)
 			# o mergulhador só se alcança nadando contra a correnteza (cair do ar em cima dele não vale)
 			var chegou: bool = armadura.estado == Armadura.Estado.CHAO if k == 0 else (armadura.estado == Armadura.Estado.NADO and _nadando_t > 1.5)
 			if estatuas[k] and p.distance_to(estatuas[k].global_position) < PERTO and chegou:

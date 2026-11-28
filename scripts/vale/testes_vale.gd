@@ -74,6 +74,7 @@ func rodar(main: Node) -> void:
 		await _ponto_46()
 		await _ponto_47()
 		await _ponto_48()
+		await _ponto_49()
 	print("")
 	if falhas == 0:
 		print("VALE OK (%d pontos)" % pontos)
@@ -3587,3 +3588,114 @@ func _ponto_48() -> void:
 	_soltar_tudo()
 	a.recomecar()
 	await _esperar(0.5)
+
+
+## Os amigos de 2026-11-28 (doc §170): cada um dos quatro acorda pelo desafio do lugar dele (a fornalha, os
+## caixotes, o gelo, os sinos) e vai morar na base; o antigo e o jardineiro não vão juntos ao canteiro de plantar;
+## o cachorro vira amigo no terceiro toque; e o mural põe a foto de quem foi achado quando o robô chega perto.
+func _ponto_49() -> void:
+	print("amigos novos: os quatro acordam, a horta sem trombada, o cachorro e o mural")
+	_soltar_tudo()
+	_zerar()
+	a.recomecar()
+	await _esperar(0.5)
+	var hora0: float = ciclo.hora
+	ciclo.hora = 10.0
+	var an: AmigosNovos = m.amigos_novos
+	var ra: RoboAntigo = m.robo_antigo
+	var acordou := {}
+	an._esquentar(1.0)
+	acordou["foguista"] = await _ate_acordar(ra, 2)
+	for c: Node3D in an._caixotes.duplicate():
+		an._quebrar_caixote(c)
+	acordou["marujo"] = await _ate_acordar(ra, 3)
+	for i in 2:
+		an._rachar(Vector3.ZERO, 3)
+	acordou["jardineiro"] = await _ate_acordar(ra, 4)
+	for i in 3:
+		an.tocar_sino(i)
+	acordou["sanfoneiro"] = await _ate_acordar(ra, 5)
+	var todos := true
+	for t: String in acordou:
+		todos = todos and bool(acordou[t])
+	var na_base := true
+	for k in range(2, 6):
+		var r: AmigoRobo = ra.amigos[k]
+		# perto da base (o marujo pesca no riacho, a uns 50 m dela) e com o jeito aberto na aba Corpo
+		na_base = na_base and r != null and r.global_position.distance_to(BaseVale.t_base.origin) < 70.0 \
+			and bool(Corpo.resgatados.get(r.tipo, false))
+	# a horta: com o antigo indo para as covas, o jardineiro não vai regar; com o jardineiro regando, o antigo
+	# não vai para as covas; com o canteiro livre, o antigo vai
+	if not ra.achados[0]:
+		ra.achar_robo(0)
+		await _esperar(0.1)
+		m.memorias.fechar()
+		await _esperar(0.1)
+	var ant: AmigoRobo = ra.amigos[0]
+	var jar: AmigoRobo = ra.amigos[4]
+	var regou := false
+	var foi_junto := false
+	var foi_livre := false
+	if ant and jar and ant.lugares.has("horta"):
+		ant._levantar()
+		ant._andar_para((ant.lugares["horta"] as Array)[0], "horta")
+		for i in 30:
+			jar._levantar()
+			jar._ultimo = ""
+			jar._proximo_novo()
+			regou = regou or jar._depois == "rega"
+		jar._levantar()
+		jar._rega_i = 0
+		jar._andar_para((jar._ponto_rega(0) as Array)[0], "rega")
+		for i in 30:
+			ant._levantar()
+			ant._ultimo = ""
+			ant._proximo_antigo()
+			foi_junto = foi_junto or ant._depois == "horta"
+		jar._ir("flores")
+		for i in 30:
+			ant._levantar()
+			ant._ultimo = ""
+			ant._proximo_antigo()
+			foi_livre = foi_livre or ant._depois == "horta"
+	var horta_ok := ant != null and jar != null and not regou and not foi_junto and foi_livre
+	# o cachorro: três toques
+	var c: CachorroVoador = m.cachorro
+	var lembranca_cao := c.amigo
+	if not c.amigo:
+		for i in CachorroVoador.TOQUES:
+			c._tocar()
+		lembranca_cao = m.memorias.aberta == "cachorro"
+		await _esperar(0.1)
+		m.memorias.fechar()
+		await _esperar(0.1)
+	# o mural: perto dele, as fotos dos achados aparecem uma a uma
+	var mu: MuralAmigos = m.mural
+	var pl := mu.placa
+	var fr := pl.global_transform.basis.z.normalized()
+	var perto := pl.global_position + fr * 3.0
+	a.teleportar(Vector3(perto.x, BaseVale.t_base.origin.y + 0.5, perto.z), Armadura.Estado.CHAO)
+	for i in 60 * 20:
+		await get_tree().physics_frame
+		if "foguista" in mu.vistos and "sanfoneiro" in mu.vistos and "cachorro" in mu.vistos:
+			break
+	var no_mural := "foguista" in mu.vistos and "marujo" in mu.vistos and "jardineiro" in mu.vistos \
+		and "sanfoneiro" in mu.vistos and "cachorro" in mu.vistos
+	ciclo.hora = hora0
+	a.recomecar()
+	await _esperar(0.5)
+	_ok(todos and na_base and horta_ok and c.amigo and lembranca_cao and no_mural,
+		"amigos novos: acordam pelo desafio (%s) e moram na base (%s); com o antigo nas covas o jardineiro não rega (%s), regando ele o antigo não vai (%s), livre vai (%s); o cachorro vira amigo no 3º toque (%s, lembrança %s); o mural mostra as fotos (%s: %s)"
+			% [acordou, na_base, not regou, not foi_junto, foi_livre, c.amigo, lembranca_cao, no_mural, mu.vistos])
+
+
+## Espera o robô `k` acordar (até a lembrança abrir) e fecha a lembrança; diz se acordou.
+func _ate_acordar(ra: RoboAntigo, k: int) -> bool:
+	for i in 60 * 8:
+		await get_tree().physics_frame
+		if ra.achados[k]:
+			break
+	await _esperar(0.1)
+	m.memorias.fechar()
+	await _esperar(0.1)
+	return ra.achados[k]

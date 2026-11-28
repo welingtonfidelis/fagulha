@@ -58,6 +58,17 @@ const TEXTOS := {
 	# fora das dez: a lembrança do robô anterior, que aparece ao acordá-lo no Observatório (RoboAntigo)
 	"robo_antigo": ["O que vinha olhar",
 		"Este robô subia o morro quase toda noite. Não tinha tarefa nenhuma aqui: vinha porque gostava.\n\nSentava sempre neste mesmo lugar, ao pé do telescópio, e ficava olhando pela fenda até o céu clarear. Quem trabalhava aqui deixava a porta aberta para ele.\n\nQuando todos se foram, ele continuou vindo. Numa dessas noites a bateria acabou no meio do caminho das estrelas, e ele ficou.\n\nAinda dá para acordá-lo. O drone leva para a base."],
+	# os quatro robôs achados de 2026-11-28 e o cachorrinho (scripts/vale/amigos_novos.gd e cachorro_voador.gd)
+	"robo_foguista": ["O que mantinha o fogo",
+		"Este robô cuidava da fornalha do comboio. O trem subia a serra todo fim de tarde, levando lenha, cartas e quem quisesse ver a neve.\n\nEle gostava da última curva, onde a montanha aparece inteira. Apitava ali mesmo sem precisar, só para ouvir o eco.\n\nNo último inverno, a neve fechou os trilhos com o trem parado. A fornalha do trem apagou, e ele acendeu a de reserva ali na frente, segurando o calor o quanto deu, para o vagão de cartas não molhar.\n\nO fogo apagou. As cartas estão secas até hoje.\n\nAgora tem fogo de novo. O drone leva para a base."],
+	"robo_marujo": ["O que salvou a carga",
+		"Este veio no navio, na noite da tempestade. Enquanto o povo da vila descia com as lanternas, ele tirava a carga do porão e empilhava os caixotes na areia, longe das ondas.\n\nNuma rajada mais forte, a pilha desceu em cima dele. Ele ficou embaixo, com uma mão de fora, acenando para quem passasse.\n\nNinguém passou. Estavam todos ocupados acolhendo quem tinha chegado. Ele não ficou chateado: sabia que tinha dado certo.\n\nO drone leva para a base. Lá tem um riacho bom de pescar."],
+	"robo_jardineiro": ["O que plantava no frio",
+		"Este cuidava das hortas da vila. No inverno subia a montanha para ver se alguma coisa nascia no gelo: dizia que toda planta tem um jeito de aguentar.\n\nNo fundo da gruta ele achou uma flor que nascia ali todo ano, sozinha, num cantinho onde a luz entrava. Começou a vir todo dia, para fazer companhia a ela.\n\nNuma primavera o degelo atrasou, e a água congelou de novo com ele ajoelhado junto da flor.\n\nA flor continua viva. Ele também.\n\nO drone leva para a base. A horta vai gostar."],
+	"robo_sanfoneiro": ["O que tocava na praça",
+		"Este tocava sanfona nas festas da vila: na festa do degelo, nos aniversários e nas noites em que alguém só precisava de companhia.\n\nAs casas tinham um sino na porta. Quando alguém queria música, tocava o sino, e ele vinha.\n\nDepois que todos se foram, ele sentou num banco perto da praça para esperar o próximo sino. Esperou tanto que dormiu.\n\nAgora tocaram. O drone leva para a base, e as noites lá vão ter música."],
+	"cachorro": ["O que corria com as crianças",
+		"Este cachorrinho era da escola da vila. As crianças inventaram os jatinhos das patas numa aula de ciências, e ele aprendeu a voar antes de aprender a sentar.\n\nQuando todos se foram, ele foi para as fontes quentes, onde a vila passava o inverno, e ficou brincando no vapor do gêiser, esperando alguém para correr atrás dele.\n\nAgora tem você. Ele vai junto para todo lado e late quando acha alguma coisa.\n\nSó não entra na Fundição: tem medo do barulho. Espera do lado de fora."],
 }
 ## As lembranças do Faísca: chave -> [título, texto]. A ordem do caderno é a da vida dele; cada uma se lê sozinha.
 const TEXTOS_FAISCA := {
@@ -94,6 +105,8 @@ const LUGARES := {"cachoeira": "Cachoeira", "serra": "Serra", "sumidouro": "Sumi
 	"rele": "Relé", "fenda": "Fenda", "torres": "Torres", "observatorio": "Observatório", "casco": "Casco", "gigantes": "Gigantes",
 	"fundicao": "Fundição", "robo_mergulhador": "Represa", "ave_grande": "Alto do vento", "sinal_de_fora": "Mastro",
 	"robozinhos": "Canos", "robo_antigo": "Observatório",
+	"robo_foguista": "Comboio da Neve", "robo_marujo": "Navio Encalhado", "robo_jardineiro": "Boca do Degelo",
+	"robo_sanfoneiro": "Vilarejo", "cachorro": "Fontes Quentes",
 	"f_navio": "Navio Encalhado", "f_oficina": "Vilarejo", "f_turquesa": "Lago Turquesa", "f_fontes": "Fontes Quentes",
 	"f_circo": "Lago do Circo", "f_pico": "Pico do Degelo", "f_fecho": "Faísca"}
 
