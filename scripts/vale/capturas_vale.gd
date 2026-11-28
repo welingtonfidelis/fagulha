@@ -1621,6 +1621,13 @@ func _largo() -> void:
 			["m11_gigantes_de_longe", Vector3(g.x - 260, 80, g.y + 240), Vector3(g.x, 40, g.y)], ["m12_gigantes_do_chao", Vector3(g.x - 150, 0, g.y + 150), Vector3(g.x + 10, 50, g.y)],
 			["m13_gigante_de_pe", Vector3(g.x + 120, 60, g.y + 70), Vector3(g.x + 44, 55, g.y + 6)], ["m14_gigante_deitado", Vector3(g.x - 130, 50, g.y - 110), Vector3(g.x - 70, 30, g.y - 40)],
 			["m15_gigantes_de_cima", Vector3(g.x - 20, 260, g.y + 90), Vector3(g.x - 20, 30, g.y + 30)], ["m16_do_plato", Vector3(640, 60, 180), Vector3(g.x, 40, g.y)]]
+	if "--represa-rombo" in OS.get_cmdline_user_args():
+		# o rombo da represa de perto: as beiras partidas do passadiço e a ferragem (2026-11-28)
+		var rz := MarcosLeste.REPRESA.y + MarcosLeste.ROMBO
+		var rx := MarcosLeste.represa_x(MarcosLeste.ROMBO)
+		vistas = [["r01_rombo_de_baixo", Vector3(rx + 34, 34, rz + 6), Vector3(rx, 36, rz)], ["r02_rombo_da_lagoa", Vector3(rx - 30, 38, rz - 8), Vector3(rx, 36, rz)],
+			["r03_beira_norte", Vector3(rx + 14, 43, rz - 26), Vector3(rx, 38, rz - 12)], ["r04_beira_sul", Vector3(rx + 14, 43, rz + 26), Vector3(rx, 38, rz + 12)],
+			["r05_rombo_de_cima", Vector3(rx + 10, 70, rz + 4), Vector3(rx, 36, rz)]]
 	if "--marcos-mar" in OS.get_cmdline_user_args():
 		# o cais, a ilha do relé e a ponte antiga
 		var cc := MarcosMar.CAIS

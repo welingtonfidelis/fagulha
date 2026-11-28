@@ -43,6 +43,8 @@ const VEL_AGUA := 7.5
 const FOLGA := 3.5  # segundos a mais em cada aro difícil
 const LONGE := 650.0  # longe assim do aro da vez, a rota se perde
 const ALVO_RAIO := 7.0  # o alvo do mergulho do mastro
+const MASTRO_PE := Vector2(1268.0, 668.0)  # o pé da antena do Relé, no meio da espiral
+const MASTRO_ALVO := Vector2(1238.0, 650.0)
 const NINHO_RAIO := 9.0
 const BUSSOLA := 600.0  # a esta distância a baliza aparece na bússola (pedido do usuário: de longe ela é pequena)
 
@@ -77,6 +79,7 @@ var _prazo := 0.0
 var _balizas := {}  # id -> {"no": Node3D, "mat": StandardMaterial3D}
 var _alvo: MeshInstance3D
 var _alvo_mat: StandardMaterial3D
+var _alvo_fundo: StandardMaterial3D  # o disco por baixo dos anéis do alvo, mais apagado
 var _t := 0.0
 var _pouso_t := 0.0
 var _estante: Node3D
@@ -88,6 +91,12 @@ var _fantasma_mat: StandardMaterial3D
 
 
 func _ready() -> void:
+	# o capim alto da ilhota escondia o alvo do mastro (pedido do usuário, 2026-11-28: parecia um aro enfiado no
+	# chão): em volta dele o chão fica batido. Antes de esperar os quadros, para valer desde o primeiro bloco de
+	# capim (as contas dos blocos rodam em outras linhas e leem a lista)
+	var batido := Vector3(MASTRO_ALVO.x, MASTRO_ALVO.y, ALVO_RAIO + 4.0)
+	if not CapimVivo.batidos.has(batido):
+		CapimVivo.batidos.append(batido)
 	if Guardado.ativo:
 		feitas = (Guardado.progresso("rotas") as Dictionary).duplicate(true)
 		rastro = String(Guardado.progresso("rastro"))
@@ -236,7 +245,7 @@ func _rota_torres() -> Dictionary:
 
 
 func _rota_mastro() -> Dictionary:
-	var pe := _chao(1268.0, 668.0)
+	var pe := _chao(MASTRO_PE.x, MASTRO_PE.y)
 	var aros: Array[Vector3] = []
 	var r := 28.0
 	# sobe em espiral pelo campo quente da antena, contorna o topo e desce em espiral até o alvo
@@ -246,7 +255,7 @@ func _rota_mastro() -> Dictionary:
 	var descida := [[0.6, 125.0], [2.2, 95.0], [3.8, 65.0], [5.4, 38.0]]
 	for s: Array in descida:
 		aros.append(pe + Vector3(cos(s[0]) * (r + 6.0), s[1], sin(s[0]) * (r + 6.0)))
-	var alvo := _chao(pe.x - 30.0, pe.z - 18.0)
+	var alvo := _chao(MASTRO_ALVO.x, MASTRO_ALVO.y)
 	# a baliza fica no lado oeste da ilhota, longe da torre velha (a memória lá em cima) e da baliza do ninho
 	return {"baliza": _chao(1222.0, 652.0), "aros": aros, "fim": "alvo", "alvo": alvo}
 
@@ -329,6 +338,8 @@ func _rota_volta() -> Dictionary:
 				ultimo = r
 			r += 20.0
 		var q2 := meio + d * (ultimo + 60.0)
+		if q2.distance_to(NinhoAve.PILAR) < MARESIA_LONGE:
+			continue  # na maresia do ninho os jatos apagam: o aro sai e a volta contorna o pilar por fora
 		pontos.append(_livre(_no_ar(q2.x, q2.y, 16.0), 12.0))
 	# o último aro fecha a volta perto do farol
 	var fim := farol + (meio - farol).normalized() * 60.0
@@ -337,6 +348,7 @@ func _rota_volta() -> Dictionary:
 	for i in range(1, pontos.size()):
 		if pontos[i].distance_to(ralos[ralos.size() - 1]) > 200.0 or i == pontos.size() - 1:
 			ralos.append(pontos[i])
+	ralos = _contornar_maresia(ralos)
 	pontos = [ralos[0]]
 	for i in range(1, ralos.size()):
 		var de := pontos[pontos.size() - 1]
@@ -350,6 +362,32 @@ func _rota_volta() -> Dictionary:
 
 const MAR_ALTO := 1.0
 const SALTO_VOLTA := 380.0
+## A maresia do ninho apaga os jatos (pedido do usuário, 2026-11-28: os aros da Volta perto do pilar só se
+## alcançavam planando, e a volta se perdia ali). Nenhum aro fica a menos de `MARESIA_LONGE` do pilar, e nenhum
+## trecho reto entre dois aros passa a menos de `MARESIA_FOLGA`.
+const MARESIA_LONGE := NinhoAve.MARESIA + 55.0
+const MARESIA_FOLGA := NinhoAve.MARESIA + 30.0
+
+
+## O trecho entre dois aros que passa perto demais do pilar ganha aros num arco por fora, a `MARESIA_LONGE` do
+## pilar, pelo lado em que o trecho passava (de 40 em 40 graus, as cordas do arco ficam longe da maresia).
+func _contornar_maresia(aros: Array[Vector3]) -> Array[Vector3]:
+	var c := NinhoAve.PILAR
+	var saida: Array[Vector3] = [aros[0]]
+	for i in range(1, aros.size()):
+		var a := Vector2(aros[i - 1].x, aros[i - 1].z)
+		var b := Vector2(aros[i].x, aros[i].z)
+		if Geometry2D.get_closest_point_to_segment(c, a, b).distance_to(c) < MARESIA_FOLGA:
+			var ang_a := (a - c).angle()
+			var giro := wrapf((b - c).angle() - ang_a, -PI, PI)
+			var n := maxi(2, ceili(absf(giro) / deg_to_rad(40.0)))
+			for k in range(1, n):
+				var q := c + Vector2.from_angle(ang_a + giro * k / n) * MARESIA_LONGE
+				saida.append(_livre(_no_ar(q.x, q.y, 16.0), 12.0))
+		saida.append(aros[i])
+	return saida
+
+
 const LARGADA_ALTO := 7.5  # o aro de largada, deitado em cima da baliza
 const DECOLAGEM_TOPO := 13.0  # mais ou menos onde a decolagem de pé termina (o pulo segurado e os 10 m da subida)
 
@@ -564,12 +602,40 @@ func _montar_alvo(onde: Vector3) -> void:
 	_alvo_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_alvo_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_alvo_mat.albedo_color = Color(LARANJA.r, LARANJA.g, LARANJA.b, 0.0)
+	_alvo_fundo = _alvo_mat.duplicate()
 	_alvo = MeshInstance3D.new()
 	_alvo.mesh = disco
-	_alvo.material_override = _alvo_mat
+	_alvo.material_override = _alvo_fundo
 	_alvo.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(_alvo)
-	_alvo.global_position = onde + Vector3(0, 0.12, 0)
+	# deitado no declive da ilhota (reto, a borda do lado de cima sumia no chão)
+	var k := ALVO_RAIO
+	var n := Vector3(mapa.altura(onde.x - k, onde.z) - mapa.altura(onde.x + k, onde.z), 2.0 * k,
+			mapa.altura(onde.x, onde.z - k) - mapa.altura(onde.x, onde.z + k)).normalized()
+	_alvo.global_transform = Transform3D(Basis(Quaternion(Vector3.UP, n)), onde + n * 0.15)
+	# um alvo de verdade, para ler de cima (pedido do usuário, 2026-11-28: o disco sozinho parecia um aro
+	# enfiado no chão): a borda e um anel do meio em pé acima do capim rente, e o miolo cheio
+	for par: Array in [[ALVO_RAIO * 0.9, ALVO_RAIO], [ALVO_RAIO * 0.42, ALVO_RAIO * 0.52]]:
+		var anel := TorusMesh.new()
+		anel.inner_radius = par[0]
+		anel.outer_radius = par[1]
+		anel.rings = 48
+		anel.ring_segments = 8
+		var mi := MeshInstance3D.new()
+		mi.mesh = anel
+		mi.material_override = _alvo_mat
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		_alvo.add_child(mi)
+	var miolo := CylinderMesh.new()
+	miolo.top_radius = ALVO_RAIO * 0.14
+	miolo.bottom_radius = ALVO_RAIO * 0.14
+	miolo.height = 0.1
+	var mm := MeshInstance3D.new()
+	mm.mesh = miolo
+	mm.material_override = _alvo_mat
+	mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_alvo.add_child(mm)
+	mm.position.y = 0.05
 
 
 ## O raio do aro `i` da rota: os de baixo d'água são menores; o de largada é sempre do tamanho dos do ar.
@@ -737,7 +803,8 @@ func _pintar_aros() -> void:
 			mat.disable_fog = false
 	if _alvo_mat:
 		var na_vez := proximo >= _aros.size()
-		_alvo_mat.albedo_color.a = (0.75 + 0.2 * sin(_t * 5.0)) if na_vez else 0.18
+		_alvo_mat.albedo_color.a = (0.75 + 0.2 * sin(_t * 5.0)) if na_vez else 0.3
+		_alvo_fundo.albedo_color.a = _alvo_mat.albedo_color.a * 0.3
 	_pintar_trilha(0.35 if escuro else 1.0)
 
 
@@ -898,9 +965,17 @@ func _physics_process(delta: float) -> void:
 			_avisou_rival = false
 			_pintar_aros()
 			return
-		if proximo >= aros.size() and r["fim"] == "alvo" and _pouso_t < 0.4:
-			_pouso_t += delta  # o sinal do mergulho no alvo pode chegar um quadro depois do chão
-			return
+		if proximo >= aros.size() and r["fim"] == "alvo":
+			# pousar dentro do alvo também fecha a rota (pedido do usuário, 2026-11-28: quem descia sem o
+			# mergulho perdia ali mesmo, em cima do alvo); fora dele, o sinal do mergulho pode chegar um quadro
+			# depois do chão
+			var alvo_m: Vector3 = r["alvo"]
+			if Vector2(p.x - alvo_m.x, p.z - alvo_m.z).length() < ALVO_RAIO + 1.0:
+				_completar()
+				return
+			if _pouso_t < 0.4:
+				_pouso_t += delta
+				return
 		_falhar("pousou")
 		return
 	_pouso_t = 0.0

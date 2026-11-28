@@ -101,6 +101,32 @@ def sobre_elipse(dx, centro, raios, angulos, folga=0.004):
     return [(cx + dx, cy + (ry * f + folga) * math.sin(a), cz + (rz * f + folga) * math.cos(a)) for a in angulos]
 
 
+def crista_colada(nome, alvo, larg, esp, mat, ang0=-30, ang1=38, dx=0.0):
+    """Uma faixa (crista, costura) no alto da cabeça, de frente para trás, colada no casco `alvo` como a crista do
+    robô de fábrica. A faixa reta de antes só encostava no meio da cabeça redonda e as pontas ficavam uns 8 cm no
+    ar (o usuário viu peças soltas, 2026-11-28). `ang0`/`ang1`: de onde a onde vai, em graus a partir do alto;
+    `dx`: quanto fica para o lado do meio."""
+    bm = bmesh.new()
+    fila = []
+    n = 24
+    for k in range(n + 1):
+        ang = math.radians(ang0 + (ang1 - ang0) * k / n)
+        y, z = 0.015 + 0.27 * math.sin(ang), 0.93 + 0.27 * math.cos(ang)
+        fila.append((bm.verts.new((dx - larg / 2, y, z)), bm.verts.new((dx + larg / 2, y, z))))
+    for k in range(n):
+        bm.faces.new((fila[k][0], fila[k][1], fila[k + 1][1], fila[k + 1][0]))
+    ob = malha(nome, bm, mat, cabeca, 0, 1)
+    md = ob.modifiers.new("cola", "SHRINKWRAP")
+    md.target = alvo
+    md.wrap_method = "NEAREST_SURFACEPOINT"
+    md.wrap_mode = "ABOVE_SURFACE"
+    md.offset = esp * 0.45
+    md = ob.modifiers.new("grossura", "SOLIDIFY")
+    md.thickness = esp
+    md.offset = 0.0
+    return ob
+
+
 # ---------- pedaços que toda peça repete (o jogo depende deles) ----------
 _CORES = {}
 
@@ -276,8 +302,8 @@ class Besouro:
     def cabeca():
         V, O = Besouro.cores()
         # capacete chanfrado todo verde (redondo, com tampa ou frisos, parecia cebola e melancia)
-        casco(V, (0.44, 0.41, 0.39))
-        caixa("costura", (0, 0.03, 1.127), (0.014, 0.3, 0.012), JUNTA, cabeca, bevel=0.003)
+        cab = casco(V, (0.44, 0.41, 0.39))
+        crista_colada("costura", cab, 0.014, 0.012, JUNTA)
         caixa("testa", (0, -0.148, 1.05), (0.34, 0.12, 0.045), O, cabeca, topo=(0.86, 0.8), rot=(-10, 0, 0), bevel=0.014)
         for s in (1, -1):
             caixa("placa_lado", (s * 0.176, -0.02, 0.94), (0.03, 0.2, 0.17), O, cabeca, base=(1, 0.55), rot=(-18, 0, 0), bevel=0.01)
@@ -497,14 +523,14 @@ class Cachorro:
     @staticmethod
     def cabeca():
         A, Y = Cachorro.cores()
-        casco(BRANCA, (0.43, 0.40, 0.39))
+        cab = casco(BRANCA, (0.43, 0.40, 0.39))
         rosto("faixa", "redondo")
         caixa("testa", (0, -0.15, 1.05), (0.3, 0.11, 0.04), A, cabeca, topo=(0.86, 0.8), rot=(-10, 0, 0), bevel=0.014)
         casca("focinho", (0, -0.165, 0.80), (0.17, 0.11, 0.085), BRANCA, cabeca, topo=(0.85, 0.9), bevel=0.03)
         esfera("nariz", (0, -0.222, 0.83), (0.034, 0.022, 0.026), JUNTA, cabeca, u=14, v=8)
         for s in (1, -1):
-            casca("orelha_cao", (s * 0.228, 0.0, 0.9), (0.05, 0.13, 0.22), A, cabeca, base=(0.9, 0.85), topo=(1, 0.8), rot=(0, -s * 10, 0), bevel=0.02)
-        caixa("crista", (0, 0.03, 1.122), (0.05, 0.26, 0.02), A, cabeca, bevel=0.008)
+            casca("orelha_cao", (s * 0.204, 0.0, 0.9), (0.05, 0.13, 0.22), A, cabeca, base=(0.9, 0.85), topo=(1, 0.8), rot=(0, -s * 10, 0), bevel=0.02)
+        crista_colada("crista", cab, 0.05, 0.02, A, -25, 33)
 
     @staticmethod
     def tronco_():
@@ -731,7 +757,7 @@ class Lucano:
         casca("antebraco", (s * 0.262, -0.005, 0.435), (0.11, 0.12, 0.16), G, lu, base=(1.12, 1.12), topo=(0.9, 0.9), bevel=0.028)
         caixa("faixa_luva", (s * 0.262, -0.005, 0.5), (0.1, 0.11, 0.016), P, lu, bevel=0.004)
         # a barbatana fica na junta do cotovelo, que não torce: sempre do lado de fora
-        caixa("barbatana", (s * 0.338, 0.02, 0.44), (0.014, 0.13, 0.17), L, co, base=(1, 0.45), topo=(1, 1.15), rot=(-14, 0, 0), bevel=0.012)
+        caixa("barbatana", (s * 0.318, 0.02, 0.44), (0.014, 0.13, 0.17), L, co, base=(1, 0.45), topo=(1, 1.15), rot=(-14, 0, 0), bevel=0.012)
         cano(s, lado, P)
         mao(s, lado)
 
@@ -920,7 +946,7 @@ class Samurai:
         casca("tronco_p", (0, 0, 0.578), (0.28, 0.21, 0.19), I, tronco, base=(0.66, 0.84), bevel=0.035)
         caixa("peito_alto", (0, -0.09, 0.64), (0.2, 0.03, 0.05), BRANCA, tronco, bevel=0.01)
         for z in (0.55, 0.52, 0.49):
-            caixa("cordao", (0, -0.096, z), (0.2, 0.014, 0.01), V, tronco, base=(0.9, 1), bevel=0.003)
+            caixa("cordao", (0, -0.096 + (0.55 - z) * 0.25, z), (0.2 - (0.55 - z) * 0.8, 0.014, 0.01), V, tronco, base=(0.9, 1), bevel=0.003)
         nucleo(y=-0.1, z=0.588, aro=O, anel=V)
         cil("gola", (0, 0.005, 0.683), 0.1, 0.11, 0.026, V, tronco, segs=14, bevel=0.005)
         faldas(I, borda=O, alt=0.11)
@@ -1036,7 +1062,7 @@ class Sabre:
     @staticmethod
     def cabeca():
         O, M, C = Sabre.cores()
-        casco(O, (0.46, 0.41, 0.37))
+        cab = casco(O, (0.46, 0.41, 0.37))
         rosto("faixa", "baixo")
         casca("focinho", (0, -0.165, 0.81), (0.2, 0.11, 0.09), C, cabeca, topo=(0.85, 0.9), bevel=0.03)
         esfera("nariz", (0, -0.222, 0.845), (0.034, 0.02, 0.022), M, cabeca, u=14, v=8)
@@ -1048,9 +1074,9 @@ class Sabre:
             caixa("orelha_sabre", (s * 0.15, 0.03, 1.11), (0.09, 0.05, 0.08), O, cabeca, topo=(0.35, 0.6), rot=(-8, s * 20, 0), bevel=0.018)
             caixa("orelha_dentro", (s * 0.148, 0.0, 1.104), (0.05, 0.01, 0.05), C, cabeca, topo=(0.35, 0.8), rot=(-8, s * 20, 0), bevel=0.004)
             for k in range(2):
-                caixa("listra_rosto", (s * 0.214, -0.06 + k * 0.06, 0.95), (0.012, 0.025, 0.1 - k * 0.02), M, cabeca, rot=(-25, 0, 0), bevel=0.004)
+                caixa("listra_rosto", (s * 0.185, -0.06 + k * 0.06, 0.95), (0.012, 0.025, 0.1 - k * 0.02), M, cabeca, rot=(-25, 0, 0), bevel=0.004)
         for dx in (-0.045, 0.0, 0.045):
-            caixa("listra_testa", (dx, -0.08, 1.11), (0.022, 0.14, 0.012), M, cabeca, rot=(-30, 0, 0), topo=(0.6, 1), bevel=0.004)
+            crista_colada("listra_testa", cab, 0.02, 0.012, M, -36, -6, dx)
 
     @staticmethod
     def tronco_():
@@ -1061,7 +1087,7 @@ class Sabre:
         nucleo(y=-0.1, z=0.575, aro=M, anel=C)
         for s in (1, -1):
             for k in range(3):
-                caixa("listra", (s * 0.128, 0.0, 0.64 - k * 0.05), (0.012, 0.12, 0.016), M, tronco, rot=(0, -s * 15, 0), bevel=0.003)
+                caixa("listra", (s * (0.128 - 0.0105 * k), 0.0, 0.64 - k * 0.05), (0.012, 0.12, 0.016), M, tronco, rot=(0, -s * 15, 0), bevel=0.003)
         cil("gola", (0, 0.005, 0.683), 0.105, 0.115, 0.03, C, tronco, segs=14, bevel=0.008)
         cauda([(0, 0.06, 0.43), (0, 0.13, 0.41), (0, 0.2, 0.42), (0, 0.255, 0.46)], (0.034, 0.031, 0.028, 0.025), O,
               listra=M, ponta=(0.03, 0.03, 0.032), ponta_mat=M)
@@ -1349,10 +1375,10 @@ class Touro:
     def cabeca():
         V, E, O = Touro.cores()
         OSSO = cor("detalhe_touro_chifre", (0.82, 0.76, 0.62), 0.05, 0.45)
-        casco(V, (0.45, 0.41, 0.39))
+        cab = casco(V, (0.45, 0.41, 0.39))
         rosto("faixa", "baixo")
         caixa("testa", (0, -0.152, 1.05), (0.36, 0.11, 0.04), O, cabeca, topo=(0.86, 0.8), rot=(-10, 0, 0), bevel=0.012)
-        caixa("crista", (0, 0.03, 1.128), (0.08, 0.3, 0.03), E, cabeca, bevel=0.01)
+        crista_colada("crista", cab, 0.08, 0.03, E)
         casca("focinho", (0, -0.17, 0.80), (0.2, 0.11, 0.095), E, cabeca, topo=(0.92, 0.85), bevel=0.03)
         for s in (1, -1):
             esfera("narina", (s * 0.042, -0.226, 0.808), (0.017, 0.008, 0.013), JUNTA, cabeca, u=10, v=6)
@@ -1509,7 +1535,7 @@ class Aguia:
             pena("crista", (dx, 0.0, 1.1), (dx * 1.5, 0.25, 1.17 - abs(dx) * 0.6), 0.075, 0.018, B if k != 1 else A, cabeca,
                  fina=(0, -0.4, 1), ponta=0.55, bevel=0.012)
         for s in (1, -1):
-            pena("pena_lado", (s * 0.2, 0.03, 0.97), (s * 0.24, 0.22, 1.0), 0.06, 0.016, A, cabeca, fina=(1, 0, 0), ponta=0.55, bevel=0.012)
+            pena("pena_lado", (s * 0.178, 0.03, 0.97), (s * 0.218, 0.22, 1.0), 0.06, 0.016, A, cabeca, fina=(1, 0, 0), ponta=0.55, bevel=0.012)
 
     @staticmethod
     def tronco_():

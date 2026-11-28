@@ -5597,3 +5597,73 @@ A build de Mac passou na bateria do vale (116) rodando o próprio app (`--headle
 
 **Estado:** aprovado ("está bom") em 2026-11-25. Testes OK (vale 116, voo 94, simulação 28). Release
 https://github.com/welingtonfidelis/fagulha/releases/tag/v1.1.0.
+
+## 169. A versão 1.2.0, em andamento (2026-11-28)
+
+A 1.2.0 traz coisa nova (as animações de espera), então sobe o número do meio. O último número fica só para correção de defeito.
+
+### Animações de espera (aprovadas e ligadas)
+
+Nove animações para o robô parado: conferir a arma, olhar em volta, testar o jato do pé, espreguiçar, sacudir a água, frio, chuva na mão, cochilo e correr atrás do rabo. Ficam na classe `Espera` (`scripts/espera.gd`). O vídeo do rascunho sai de `tools/rascunho_espera.gd`. O usuário aprovou o rascunho em 2026-11-28, e as animações foram ligadas no jogo:
+
+- `Espera.ligada` vale no jogo. O `Main` desliga nos testes e nas fotos, porque elas mudam a pose de quem fica parado.
+- Cochilando sentado, o primeiro botão só acorda: a `Armadura` confere `Espera.botao_agora()` antes de ler os botões, e o robô levanta pelo `erguendo`. O X não pula.
+- Com um bicho do grupo "bichos" a menos de 25 m (`CURIOSO`), o `olhar` sai mais vezes no sorteio e no meio para e olha para ele, acompanhando o bicho que anda.
+- Ponto 48 da bateria do vale: parado, toca uma; mexer corta; o cochilo senta e o X só acorda; um bicho perto vira alvo e um longe não. Na bateria inteira ele falhava, porque uma máquina acordada pelos pontos anteriores rondava a base e batia no robô (e com máquina ligada perto a espera não toca). O ponto agora leva o robô a um chão sem máquina ligada a 70 m e deixa paradas as que estão a 150 m.
+- A versão das exportações subiu para 1.2.0 (`export_presets.cfg`).
+
+- **Cabeça tremendo no teste do jato:** o usuário viu a cabeça tremer sem parar quando o robô olhava para o pé. A mira partia dos olhos de agora. Virar a cabeça mudava os olhos de lugar, que mudava a mira de novo, e com o pé quase embaixo a guinada ficava instável. Correção:
+  - no teste do jato, a cabeça olha o pé por uma pose fixa;
+  - nas outras animações, a mira passou a ser suavizada;
+  - a guinada some quando o alvo fica quase reto embaixo.
+
+  A cabeça mudava de sentido 151 vezes nesse trecho; agora muda 2.
+
+### Lista de consertos
+
+1. **Represa Rachada, lajes soltas:** feito, falta o usuário aprovar as fotos. Lajes do passadiço e duas "pontas caídas" flutuavam sobre o rombo, sem parede embaixo, e uma moita do alto também.
+   - O passadiço agora só vai onde a última fiada da parede existe.
+   - Nas duas beiras, a ponta partida pende presa à laje que ficou.
+   - A ferragem sai da face quebrada de cada fiada.
+   - As fotos de perto saem com `--vale-captura --largo --represa-rombo`.
+2. **Peças soltas nos conjuntos do robô:** feito, falta o usuário aprovar as fotos. As peças foram medidas uma a uma nos 19 visuais e corrigidas no `tools/vale/robo_pecas.py`; foram refeitos os GLB e as miniaturas mudadas.
+   - **Besouro, Touro e Cachorro:** a costura/crista do alto era uma barra reta sobre a cabeça redonda e encostava só no meio. Agora é colada no casco (`crista_colada`), como a de fábrica.
+   - **Dente-de-sabre:** as listras da testa também passaram a ser coladas.
+   - **Afastadas do corpo, agora encostadas:** orelhas do Cachorro, listras do rosto e do peito do Sabre, penas do lado da Águia, lâmina do antebraço do Lucano e cordões de baixo do Samurai.
+3. **Volta da ilha (os anéis que saem do farol):** feito, falta o usuário aprovar as fotos. Um aro ficava a 84 m do pilar do ninho e o seguinte a 181 m. A maresia apaga os jatos até 175 m, então ali só se chegava planando.
+   - Em `_rota_volta`, o aro que cairia a menos de 230 m do pilar (`MARESIA_LONGE`) sai.
+   - Um trecho reto que ainda passe a menos de 205 m (`MARESIA_FOLGA`) ganha aros num arco por fora (`_contornar_maresia`).
+   - Hoje a volta passa a 294 m do pilar, entre ele e o Arquipélago, sempre a 16 m do mar.
+   - A foto é a vista de cima com o caminho e o círculo da maresia desenhados (`rotas_volta_antes_depois.jpg`).
+4. **Descida do mastro (o usuário escreveu "do lastro"):** feito, falta o usuário aprovar as fotos. Os oito aros estão bem acima do chão. O "último aro enfiado no chão" era o alvo final: um disco deitado que o capim alto da ilhota escondia. Além disso, só o mergulho com △ fechava a rota: quem pousava de leve em cima do alvo perdia ("pousou no caminho").
+   - Em volta do alvo, o chão agora é batido (`CapimVivo.batidos`), anotado no começo de `Rotas._ready`, antes de nascer o primeiro bloco de capim.
+   - O alvo virou um alvo de verdade: a borda e um anel do meio em pé, o miolo cheio e um disco claro por baixo, deitado no declive da ilhota.
+   - Pousar dentro do alvo também fecha a rota. O mergulho continua valendo.
+5. **Robôs gigantes (o Sono dos Gigantes):** feito, falta o usuário aprovar as fotos. Medidos pelos grupos de peças que se tocam: tudo o que não se liga ao corpo está solto. Nos três modelos (`tools/vale/gigantes.py`) estavam soltos:
+   - os dois braços: o ombro começava fora do tronco, que afina. No guindaste e no bate-estaca o vão era de 11 a 13 cm do modelo, uns 4 m no jogo;
+   - a cabine (a cabeça), 2 cm acima do tronco;
+   - as faixas de perigo, de 2 a 4 cm à frente;
+   - a placa do peito do bate-estaca;
+   - o contrapeso do guindaste;
+   - os dentes da caçamba;
+   - o cabo de sustentação do guindaste, um risco no ar apontando para trás.
+
+   O que mudou:
+   - o ombro agora entra no tronco (`G.ombro`);
+   - a cabine ganhou pescoço;
+   - faixas, placa, contrapeso e dentes estão encostados;
+   - o cabo vai da ponta da lança ao contrapeso (`G.entre`).
+
+   Os três modelos agora são um grupo só. O gerador antigo refazia os GLB do jogo exatamente; o novo foi exportado direto para `assets/vale/gigantes`. As árvores em cima deles mudam um pouco de lugar, porque são sorteadas nas faces viradas para cima.
+6. **Robô mergulhador, a correnteza da comporta apertada demais:** feito, falta o usuário jogar. O usuário pegou as barbatanas e não alcançou o robô no fundo da represa. O nado rápido vai a 13 m/s vezes o quanto o analógico está empurrado, contra 11,6 m/s de correnteza.
+   - Antes: com o analógico até o fim, levava uns 10 s; a 95%, 19 s; a 90%, não passava nunca.
+   - Antes: chegando perto, soltar o analógico tirava o robô do alcance em meio segundo.
+
+   O que mudou (`robo_antigo.gd`):
+   - Com as barbatanas a água empurra a 7 m/s (`CORRENTE_BARBATANAS`): mais que o nado normal (6,5), então ainda pede o nado rápido. Sem elas continua 11,6.
+   - Colado no robô a água não puxa até 3,5 m e volta aos poucos até 7 m (`ABRIGO`).
+
+   A simulação (`tools/sim_comporta.gd`, com `Melhorias.tudo` desligado):
+   - com as barbatanas chega em uns 3 s em todos os casos (mira torta, analógico a 90%, de lado);
+   - soltando o analógico a 6 m do robô, desliza até ele e o convite fica na tela;
+   - sem as barbatanas não passa dos 15 m.

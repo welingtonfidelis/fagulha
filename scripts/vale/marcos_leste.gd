@@ -101,8 +101,15 @@ static func _represa(o: Ruinas.Obra) -> void:
 	var n_lado := int(ceil(REPRESA_MEIA / passo))
 	var y := 8.0
 	var jf := 0
+	# onde a parede de verdade termina dos dois lados do rombo, fiada por fiada (o V torto é sorteado bloco a
+	# bloco): o passadiço, as pontas partidas e a ferragem se apoiam aqui, e nada fica solto no vão (2026-11-28)
+	var bordas: Array = []  # [yc, fim do lado de dz menor, começo do lado de dz maior]
+	var topo_dz := {}  # dz dos blocos da última fiada (o passadiço só vai em cima deles)
 	while y < REPRESA_TOPO - 0.1:
 		var yc := y + fiada * 0.5
+		var b_menor := -INF
+		var b_maior := INF
+		var ultima := y + fiada >= REPRESA_TOPO - 0.1
 		var alto := clampf((yc - 10.0) / (REPRESA_TOPO - 10.0), 0.0, 1.0)
 		var grossura := lerpf(7.5, 3.2, alto)
 		for i in range(-n_lado, n_lado + 1):
@@ -121,22 +128,24 @@ static func _represa(o: Ruinas.Obra) -> void:
 			var tang := atan2(represa_x(dz + 1.0) - represa_x(dz - 1.0), 2.0)
 			o.bloco(Vector3(x + lerpf(1.0, 0.0, alto), yc, dz), Vector3(grossura + o.j(0.2), fiada + 0.06, passo * 1.05),
 				Basis(Vector3.UP, tang + o.j(0.012)), "concreto")
+			if dz < ROMBO:
+				b_menor = maxf(b_menor, dz + passo * 0.525)
+			else:
+				b_maior = minf(b_maior, dz - passo * 0.525)
+			if ultima:
+				topo_dz[i] = true
+		if yc > Vale.REPRESA_NIVEL - 0.4:
+			bordas.append([yc, b_menor, b_maior])
 		y += fiada
 		jf += 1
-	# o passadiço no alto, com o corrimão de ferro; no rombo ele pende, partido
+	# o passadiço no alto, com o corrimão de ferro, só por cima da parede que sobrou (antes umas lajes ficavam
+	# soltas sobre o vão do rombo)
 	for i in range(-n_lado, n_lado + 1):
 		var dz := i * passo
-		if absf(dz) > REPRESA_MEIA:
+		if absf(dz) > REPRESA_MEIA or not topo_dz.has(i):
 			continue
 		var x := represa_x(dz) - REPRESA.x
 		var tang := atan2(represa_x(dz + 1.0) - represa_x(dz - 1.0), 2.0)
-		var perto_rombo := absf(dz - ROMBO)
-		if perto_rombo < 8.5:
-			if perto_rombo > 5.5:
-				# as pontas da laje, caídas para dentro do rombo
-				var cai := 0.5 * signf(dz - ROMBO)
-				o.bloco(Vector3(x, REPRESA_TOPO - 1.2, dz - cai * 2.0), Vector3(4.4, 0.5, passo), Basis(Vector3.UP, tang) * Basis(Vector3.RIGHT, -cai), "concreto")
-			continue
 		o.bloco(Vector3(x, REPRESA_TOPO + 0.25, dz), Vector3(4.6, 0.5, passo * 1.02), Basis(Vector3.UP, tang), "concreto")
 		for lado: float in [-2.05, 2.05]:
 			if o.rng.randf() < 0.75:
@@ -151,13 +160,41 @@ static func _represa(o: Ruinas.Obra) -> void:
 		if topo - chao < 4.0:
 			continue
 		o.bloco(Vector3(x + 5.0, (chao + topo) * 0.5 - 1.0, dz), Vector3(3.0, topo - chao + 3.0, 2.6), Basis(Vector3.BACK, 0.2), "concreto")
-	# ferragem torta aparecendo nas beiras do rombo
-	for k in 9:
-		var lado_r := -1.0 if k % 2 == 0 else 1.0
-		var yk := Vale.REPRESA_NIVEL + 0.6 + k * 0.75
-		var dz := ROMBO + lado_r * (1.0 + (yk - Vale.REPRESA_NIVEL) * 0.95)
-		o.bloco(Vector3(represa_x(dz) - REPRESA.x + o.j(1.0), yk, dz - lado_r * 0.9), Vector3(0.1, 0.1, 2.2 + o.j(0.6)),
-			Basis.from_euler(Vector3(o.j(0.5), o.j(0.4), o.j(0.3))), "ferrugem", false)
+	# no rombo, a laje do passadiço partiu nas duas beiras: a ponta pende para dentro do vão, presa à laje que
+	# ficou pela ferragem (a dobradiça é a beira da última fiada)
+	if not bordas.is_empty():
+		var ult: Array = bordas[-1]
+		for lado_r: float in [-1.0, 1.0]:
+			var beira: float = ult[1] if lado_r < 0.0 else ult[2]
+			if absf(beira) > REPRESA_MEIA:
+				continue
+			var para_vao := -lado_r  # do lado de dz menor o vão fica para +dz
+			var x := represa_x(beira) - REPRESA.x
+			var tang := atan2(represa_x(beira + 1.0) - represa_x(beira - 1.0), 2.0)
+			var cai := deg_to_rad(52.0 + o.j(10.0))
+			var comp := 3.2 + o.j(0.4)
+			var dobra := Vector3(x, REPRESA_TOPO + 0.25, beira)
+			var rumo := Vector3(0.0, -sin(cai), para_vao * cos(cai))
+			o.bloco(dobra + rumo * (comp * 0.5 + 0.1), Vector3(3.8, 0.45, comp),
+				Basis(Vector3.UP, tang) * Basis(Vector3.RIGHT, para_vao * cai), "concreto")
+			# os ferros que seguram a ponta saem da laje e entram nela, por cima da dobra
+			for k in 4:
+				var lx := -1.3 + k * 0.87 + o.j(0.15)
+				var meio := dobra + Vector3(lx, 0.12, para_vao * 0.1) + rumo * 0.18
+				var inclina := para_vao * cai * 0.5
+				o.bloco(meio, Vector3(0.09, 0.09, 1.1 + o.j(0.2)),
+					Basis(Vector3.UP, tang) * Basis(Vector3.RIGHT, inclina + o.j(0.15)), "ferrugem", false)
+	# ferragem torta saindo da face partida da parede, nas beiras do rombo (metade fica dentro do bloco)
+	for borda: Array in bordas:
+		for lado_r: float in [-1.0, 1.0]:
+			var beira: float = borda[1] if lado_r < 0.0 else borda[2]
+			if absf(beira) > REPRESA_MEIA or o.rng.randf() < 0.35:
+				continue
+			var para_vao := -lado_r
+			var yk: float = float(borda[0]) + o.j(1.0)
+			var comp := 1.6 + o.j(0.4)
+			o.bloco(Vector3(represa_x(beira) - REPRESA.x + o.j(1.4), yk, beira + para_vao * (comp * 0.5 - 0.6)),
+				Vector3(0.1, 0.1, comp), Basis.from_euler(Vector3(o.j(0.35), o.j(0.3), o.j(0.25))), "ferrugem", false)
 	# pedaços da parede caídos no leito, ao pé do rombo
 	for k in 9:
 		var p := Vector2(represa_x(ROMBO) - REPRESA.x + 6.0 + o.rng.randf() * 16.0, ROMBO + o.j(9.0))
@@ -165,9 +202,11 @@ static func _represa(o: Ruinas.Obra) -> void:
 		o.bloco(Vector3(p.x, v._fora(REPRESA.x + p.x, REPRESA.y + p.y) + tam.y * 0.25, p.y), tam,
 			Basis.from_euler(Vector3(o.j(0.5), o.rng.randf() * TAU, o.j(0.5))), "concreto")
 	# mato no alto e nas escoras
+	var vao_de := -INF if bordas.is_empty() else float(bordas[-1][1]) - 1.0
+	var vao_ate := INF if bordas.is_empty() else float(bordas[-1][2]) + 1.0
 	for k in 16:
 		var dz := o.j(REPRESA_MEIA - 2.0)
-		if absf(dz - ROMBO) < 9.0:
+		if absf(dz - ROMBO) < 9.0 or (dz > vao_de and dz < vao_ate):
 			continue
 		o.arbusto(Vector3(represa_x(dz) - REPRESA.x + o.j(1.6), REPRESA_TOPO + 0.45, dz), o.rng.randf_range(0.7, 1.3))
 	_agua_da_represa(v)

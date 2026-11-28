@@ -109,6 +109,20 @@ class G:
             t = (comp / n, 0.012, alt) if eixo == "x" else (0.012, comp / n, alt)
             self.cx(p, t, PRETO if k % 2 == 0 else AMARELO, bevel=0)
 
+    def ombro(self, s, z, dentro, fora=0.66):
+        """A junta do ombro: um cilindro deitado de `dentro` (no tronco) até `fora`."""
+        self.ci((s * (dentro + fora) / 2, 0, z), 0.15, 0.15, fora - dentro, PRETO, rot=(0, 90, 0), segs=14)
+
+    def entre(self, p, q, r, m, segs=6):
+        """Um cilindro fino de `p` a `q` (cabos)."""
+        p, q = Vector(p), Vector(q)
+        d = q - p
+        giro = Vector((0, 0, 1)).rotation_difference(d.normalized()).to_matrix().to_4x4()
+        bm = bmesh.new()
+        bmesh.ops.create_cone(bm, cap_ends=True, segments=segs, radius1=r, radius2=r, depth=d.length,
+                              matrix=Matrix.Translation((p + q) / 2) @ giro)
+        return _malha(bm, m, self.pai, 0, 1)
+
     def esteira(self, x, comp=0.62, alt=0.3, larg=0.26):
         """Uma esteira de trator no lugar do pé."""
         self.cx((x, 0, alt * 0.5), (larg, comp, alt), PRETO, base=(1, 0.8), topo=(1, 0.86), bevel=0.06)
@@ -124,15 +138,19 @@ class G:
         self.cx((0, 0, 0.98), (0.7, 0.4, 0.16), GRAFITE, bevel=0.04)
 
     def cabine(self, z, capacete=BRANCO, larg=0.36):
-        """A cabeça é uma cabine de operador vazia, com capacete de obra por cima."""
+        """A cabeça é uma cabine de operador vazia, com capacete de obra por cima, presa ao corpo pelo pescoço
+        (sem ele a cabine ficava 2 cm acima do tronco, solta: pedido do usuário, 2026-11-28)."""
+        self.cx((0, -0.02, z - 0.15), (larg * 0.55, 0.22, 0.1), GRAFITE, bevel=0.02)
         self.cx((0, -0.02, z), (larg, 0.34, 0.26), GRAFITE, bevel=0.04)
         self.cx((0, -0.19, z + 0.01), (larg - 0.08, 0.02, 0.15), VIDRO, bevel=0.01)
         self.cx((0, -0.02, z + 0.16), (larg + 0.06, 0.42, 0.1), capacete, topo=(0.8, 0.8), bevel=0.04)
         self.cx((0, -0.24, z + 0.115), (larg + 0.04, 0.12, 0.025), capacete, bevel=0.01)
         self.ci((0.1, -0.205, z - 0.085), 0.03, 0.03, 0.02, LENTE, rot=(90, 0, 0), segs=10, bevel=0)
 
-    def braco(self, s, z, m=AMARELO):
-        self.ci((s * 0.56, 0, z), 0.15, 0.15, 0.2, PRETO, rot=(0, 90, 0), segs=14)
+    def braco(self, s, z, m=AMARELO, dentro=0.46):
+        """`dentro`: onde o ombro começa, uns 3 cm por dentro do lado do tronco naquela altura (o tronco afina
+        para cima e para baixo; com o ombro sempre em 0,46 os braços ficavam soltos no ar)."""
+        self.ombro(s, z, dentro)
         self.cx((s * 0.62, 0, z - 0.3), (0.2, 0.24, 0.5), m, bevel=0.04)
         self.ci((s * 0.62, 0, z - 0.58), 0.1, 0.1, 0.22, PRETO, rot=(0, 90, 0), segs=12)
 
@@ -142,23 +160,24 @@ def escavadeira(pai):
     g = G(pai)
     g.pernas()
     g.cx((0, 0, 1.4), (0.92, 0.56, 0.7), AMARELO, base=(0.82, 0.9), bevel=0.06)
-    g.faixa((0, -0.285, 1.14), 0.7, 0.07)
+    g.faixa((0, -0.2576, 1.14), 0.7, 0.07)  # colada na frente do tronco (em 0,285 ficava 2 cm à frente)
     g.cx((0, 0.32, 1.42), (0.6, 0.16, 0.5), GRAFITE, bevel=0.04)  # o motor nas costas
     for k in range(4):
         g.cx((-0.2 + k * 0.13, 0.405, 1.42), (0.05, 0.01, 0.36), PRETO, bevel=0)
     g.ci((0.3, 0.3, 1.86), 0.04, 0.04, 0.3, ACO, segs=8)  # escapamento
     g.cabine(1.9)
-    g.braco(1, 1.6)
+    g.braco(1, 1.6, dentro=0.41)
     g.cx((0.62, -0.04, 0.78), (0.22, 0.3, 0.3), AMARELO, base=(0.8, 0.8), bevel=0.05)  # mão esquerda: um punho
     # o braço direito é a lança: dois trechos, pistões e a caçamba de dentes
-    g.ci((-0.56, 0, 1.6), 0.15, 0.15, 0.2, PRETO, rot=(0, 90, 0), segs=14)
+    g.ombro(-1, 1.6, 0.41)
     g.cx((-0.62, -0.26, 1.72), (0.16, 0.74, 0.2), AMARELO, rot=(24, 0, 0), bevel=0.04)
     g.ci((-0.62, -0.6, 1.87), 0.1, 0.1, 0.2, PRETO, rot=(0, 90, 0), segs=12)
     g.cx((-0.62, -0.74, 1.5), (0.13, 0.16, 0.8), AMARELO, rot=(-20, 0, 0), bevel=0.03)
     g.ci((-0.62, -0.42, 1.52), 0.03, 0.03, 0.62, ACO, rot=(60, 0, 0), segs=8)  # pistão
     g.cx((-0.62, -0.9, 1.02), (0.34, 0.3, 0.26), FERRUGEM, base=(0.9, 0.5), rot=(20, 0, 0), bevel=0.03)
     for k in range(4):
-        g.cx((-0.74 + k * 0.08, -1.02, 0.9), (0.04, 0.1, 0.05), ACO, rot=(35, 0, 0), bevel=0.01)
+        # os dentes entram 2 cm na boca da caçamba (em -1,02 ficavam 1 cm à frente dela, soltos)
+        g.cx((-0.74 + k * 0.08, -0.99, 0.9), (0.04, 0.1, 0.05), ACO, rot=(35, 0, 0), bevel=0.01)
 
 
 # ---------------------------------------------------------------- 2. O Guindaste
@@ -166,14 +185,16 @@ def guindaste(pai):
     g = G(pai)
     g.pernas(m=LARANJA)
     g.cx((0, 0, 1.36), (0.74, 0.5, 0.62), LARANJA, base=(0.7, 0.85), bevel=0.06)
-    g.faixa((0, -0.255, 1.1), 0.5, 0.07)
-    g.cx((0, 0.42, 1.22), (0.6, 0.34, 0.34), GRAFITE, bevel=0.05)  # o contrapeso
-    g.cx((0, 0.42, 1.44), (0.5, 0.26, 0.1), FERRUGEM, bevel=0.03)
+    # a faixa e o contrapeso encostados no tronco (ficavam 3 e 2 cm fora dele); a faixa sobe um pouco, acima
+    # da quina arredondada de baixo, e fica mais estreita que o tronco
+    g.faixa((0, -0.2193, 1.13), 0.44, 0.07)
+    g.cx((0, 0.385, 1.22), (0.6, 0.34, 0.34), GRAFITE, bevel=0.05)  # o contrapeso
+    g.cx((0, 0.385, 1.44), (0.5, 0.26, 0.1), FERRUGEM, bevel=0.03)
     g.cabine(1.82, capacete=AMARELO, larg=0.32)
-    g.braco(1, 1.54, LARANJA)
+    g.braco(1, 1.54, LARANJA, dentro=0.31)
     g.cx((0.62, -0.04, 0.74), (0.2, 0.26, 0.28), LARANJA, base=(0.8, 0.8), bevel=0.05)
     # a lança treliçada sai do ombro direito e sobe; do topo desce o cabo com o gancho
-    g.ci((-0.5, 0, 1.56), 0.15, 0.15, 0.2, PRETO, rot=(0, 90, 0), segs=14)
+    g.ombro(-1, 1.56, 0.32, 0.6)
     a = Vector((-0.6, 0.0, 1.6))
     b = Vector((-0.6, -0.95, 2.75))
     d = b - a
@@ -187,7 +208,9 @@ def guindaste(pai):
     g.ci((b.x, b.y, b.z - 0.55), 0.008, 0.008, 1.1, PRETO, segs=6, bevel=0)
     g.cx((b.x, b.y, b.z - 1.14), (0.1, 0.07, 0.12), AMARELO, bevel=0.02)
     g.cx((b.x, b.y - 0.02, b.z - 1.26), (0.03, 0.12, 0.12), ACO, base=(1, 0.3), bevel=0.01)
-    g.ci((-0.6, 0.2, 2.0), 0.006, 0.006, 1.0, PRETO, rot=(-52, 0, 0), segs=6, bevel=0)  # o cabo de sustentação
+    # o cabo de sustentação: da ponta da lança ao contrapeso, passando atrás da cabeça (antes era um risco
+    # solto no ar, apontando para trás)
+    g.entre(b, (-0.2, 0.5, 1.47), 0.006, PRETO)
 
 
 # ---------------------------------------------------------------- 4. O Bate-estaca
@@ -195,15 +218,15 @@ def bate_estaca(pai):
     g = G(pai)
     g.pernas(m=AMARELO)
     g.cx((0, 0, 1.4), (0.8, 0.54, 0.7), BRANCO, base=(0.9, 0.9), topo=(0.8, 0.85), bevel=0.06)
-    g.cx((0, -0.275, 1.46), (0.5, 0.02, 0.34), AMARELO, bevel=0.02)
-    g.faixa((0, -0.29, 1.14), 0.62, 0.07)
+    g.cx((0, -0.245, 1.46), (0.5, 0.03, 0.34), AMARELO, bevel=0.02)  # a placa do peito, colada (ficava 3 cm fora)
+    g.faixa((0, -0.2433, 1.14), 0.62, 0.07)
     g.cabine(1.9, capacete=AMARELO)
-    g.braco(1, 1.6)
+    g.braco(1, 1.6, dentro=0.30)
     g.cx((0.62, -0.02, 0.84), (0.26, 0.3, 0.2), GRAFITE, bevel=0.04)  # a mão esquerda é uma garra
     for k in (-1, 1):
         g.cx((0.62 + k * 0.09, -0.04, 0.68), (0.05, 0.2, 0.2), ACO, base=(1, 0.5), bevel=0.01)
     # o braço direito é a torre do bate-estaca: a guia, o martelo e a estaca
-    g.ci((-0.56, 0, 1.6), 0.15, 0.15, 0.2, PRETO, rot=(0, 90, 0), segs=14)
+    g.ombro(-1, 1.6, 0.30)
     g.cx((-0.66, -0.1, 1.5), (0.1, 0.1, 1.9), ACO, bevel=0.01)
     g.cx((-0.66, -0.1, 2.48), (0.2, 0.2, 0.08), GRAFITE, bevel=0.02)
     g.cx((-0.66, -0.22, 1.9), (0.22, 0.2, 0.4), LARANJA, bevel=0.04)

@@ -73,6 +73,7 @@ func rodar(main: Node) -> void:
 		await _ponto_45()
 		await _ponto_46()
 		await _ponto_47()
+		await _ponto_48()
 	print("")
 	if falhas == 0:
 		print("VALE OK (%d pontos)" % pontos)
@@ -3493,5 +3494,96 @@ func _ponto_47() -> void:
 			% [na_lamina, em_terra, de_dentro, parou, respingou, afundou])
 	_soltar_tudo()
 	Arsenal.granadas = granadas0
+	a.recomecar()
+	await _esperar(0.5)
+
+
+func _ponto_48() -> void:
+	print("animações de espera: parado ele se distrai, mexer corta, o cochilo acorda sem pular, olha os bichos")
+	_soltar_tudo()
+	_zerar()
+	a.recomecar()
+	await _esperar(1.0)
+	# na bateria inteira, máquinas acordadas pelos pontos anteriores rondam a base (e a espera não toca com
+	# máquina ligada perto): o robô vai para um chão sem nenhuma a 70 m, e as ligadas a 150 m ficam paradas
+	var ligadas: Array[Node3D] = []
+	for grupo: String in ["vigias", "maquinas"]:
+		for n in get_tree().get_nodes_in_group(grupo):
+			if n is Node3D and n.get("desligada") != true:
+				ligadas.append(n)
+	var lugar := _spawn_xz()
+	for dist: float in [0.0, 40.0, 80.0, 120.0, 160.0, 200.0]:
+		var q := _spawn_xz() if dist == 0.0 else _ponto_livre(_spawn_xz(), dist)
+		if q == Vector2.INF:
+			continue
+		var livre := true
+		for n in ligadas:
+			if Vector2(n.global_position.x - q.x, n.global_position.z - q.y).length() < 70.0:
+				livre = false
+		if livre:
+			lugar = q
+			break
+	a.teleportar(Vector3(lugar.x, il.altura(lugar.x, lugar.y) + 0.4, lugar.y), Armadura.Estado.CHAO)
+	var paradas := {}
+	for n in ligadas:
+		if Vector2(n.global_position.x - lugar.x, n.global_position.z - lugar.y).length() < 150.0:
+			paradas[n] = n.process_mode
+			n.process_mode = Node.PROCESS_MODE_DISABLED
+	await _esperar(1.0)
+	var e: Espera = a.visual.espera
+	Espera.ligada = true
+	a._desde_golpe = 99.0
+	# parado, depois de `COMECA` segundos começa uma
+	var tocou := ""
+	for i in roundi((Espera.COMECA + 2.0) * 60.0):
+		await get_tree().physics_frame
+		if e.atual != "":
+			tocou = e.atual
+			break
+	if tocou == "":
+		var apertados := []
+		for acao: String in Espera.ACOES:
+			if InputMap.has_action(acao) and Input.is_action_pressed(acao):
+				apertados.append(acao)
+		print("    sem espera: estado %d pane %s travado %s escaneando %s assento %s postura %d erguendo %.1f mirando %s golpe %.1f graça %.1f perigo %s vel %.2f apertados %s parado %.1f" % [a.estado, a.em_pane, a.travado,
+			a.escaneando, a.no_assento, a.postura, a.erguendo, a.mirando_agora(), a._desde_golpe, a.graca_pane, e._perigo, _hv(), apertados, e.parado])
+	# mexer o analógico corta na hora
+	Input.action_press("frente")
+	await get_tree().physics_frame
+	await get_tree().process_frame
+	var cortou := tocou != "" and e.atual == ""
+	Input.action_release("frente")
+	await _esperar(0.5)
+	# o cochilo (parado mais de um minuto, aqui adiantado): senta e dorme; o X só acorda e levanta, sem pular
+	e.parado = Espera.COCHILO_EM
+	await _esperar(2.5)
+	var dormiu := e.dormindo() and e.senta
+	var y0 := a.global_position.y
+	await _apertar("pular")
+	var acordou := dormiu and not e.dormindo() and a.erguendo > 0.0
+	var nao_pulou := a.estado == Armadura.Estado.CHAO and a.global_position.y < y0 + 0.2
+	await _esperar(1.5)
+	# um bicho a 2 m vira o alvo do olhar; a 40 m não
+	var perto := Node3D.new()
+	var longe := Node3D.new()
+	m.add_child(perto)
+	m.add_child(longe)
+	perto.add_to_group("bichos")
+	longe.add_to_group("bichos")
+	perto.global_position = a.global_position + Vector3(2.0, 0.0, 0.0)
+	longe.global_position = a.global_position + Vector3(-40.0, 0.0, 0.0)
+	var acha_perto := e._bicho_perto(a) == perto
+	m.remove_child(perto)
+	perto.free()
+	var ignora_longe := e._bicho_perto(a) != longe
+	longe.queue_free()
+	Espera.ligada = false
+	for n: Node in paradas:
+		if is_instance_valid(n):
+			n.process_mode = paradas[n]
+	_ok(tocou != "" and cortou and dormiu and acordou and nao_pulou and acha_perto and ignora_longe,
+		"esperas: parado tocou '%s'; mexer corta (%s); o cochilo senta e dorme (%s); o X só acorda e levanta (%s), sem pular (%s); um bicho a 2 m vira alvo do olhar (%s), a 40 m não (%s)"
+			% [tocou, cortou, dormiu, acordou, nao_pulou, acha_perto, ignora_longe])
+	_soltar_tudo()
 	a.recomecar()
 	await _esperar(0.5)

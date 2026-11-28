@@ -84,6 +84,8 @@ func _ready() -> void:
 	# nos testes e nas fotos nada é lido nem gravado da última partida
 	Guardado.ativo = not ("--teste" in args or "--teste-vale" in args or "--captura" in args or "--vale-captura" in args)
 	Guardado.carregar()
+	# as animações de espera mudam a pose de quem fica parado: nos testes e nas fotos ficam desligadas
+	Espera.ligada = Guardado.ativo
 	# melhorias: nos testes e nas fotos o robô tem tudo (`--basico` mostra o do começo do jogo)
 	Melhorias.tudo = not Guardado.ativo and not ("--basico" in args)
 	Melhorias.achadas = []

@@ -5,7 +5,8 @@ extends Node3D
 ##  - **o anterior** (`robo_v1.glb`, o robô de peças de antes): desligado, sentado no chão dentro do
 ##    Observatório, olhando para cima. Era o lugar de que ele gostava.
 ##  - **o mergulhador** (`robo_v3.glb`): no fundo da lagoa da Represa, ao pé da parede, segurando a comporta.
-##    A água sai dali com força: só o nado rápido **com as barbatanas** vence a correnteza.
+##    A água sai dali com força: só o nado rápido **com as barbatanas** vence a correnteza (com elas a água
+##    empurra menos, `CORRENTE_BARBATANAS`), e colado nele a água não puxa (`ABRIGO`).
 ## Chegando perto e apertando o botão de agir, aparece a lembrança do robô e o drone o leva para a base: o
 ## antigo passa a viver pela base (e de noite no telhado), o mergulhador na água mais perto dela.
 ## Saves de antes, com um deles em uso (`robo_em_uso`), passam a vestir o conjunto daquele robô.
@@ -18,7 +19,14 @@ const ROBOS := [["robo_antigo", V1, "robo_antigo"], ["robo_mergulhador", V3, "ro
 const PERTO := 3.0
 const VAGA_NOVO := 2
 # a correnteza da comporta
-const CORRENTE := 11.6  # m/s: entre o nado rápido sem as barbatanas (10,1) e com elas (13)
+const CORRENTE := 11.6  # m/s: mais que o nado rápido sem as barbatanas (10,1)
+## Com as barbatanas a água empurra menos (pedido do usuário, 2026-11-28: com elas, a 11,6 m/s, sobrava 1,4 m/s
+## com o analógico até o fim, e a 90% o robô não saía do lugar). Mais que o nado normal (6,5), menos que o rápido
+## com o analógico pela metade.
+const CORRENTE_BARBATANAS := 7.0
+## Colado no robô a água não puxa (até `ABRIGO.x` dele) e volta aos poucos até `ABRIGO.y`: quem chega pode soltar o
+## analógico e acordá-lo (antes a correnteza tirava o robô do alcance em meio segundo).
+const ABRIGO := Vector2(3.5, 7.0)
 const CORRENTE_CHEIA := 15.0  # até essa distância ela vale inteira
 const CORRENTE_RAIO := 24.0  # e some até aqui
 
@@ -253,7 +261,9 @@ func _correnteza(delta: float) -> void:
 	var d := de.length()
 	if d > CORRENTE_RAIO or d < 0.3:
 		return
-	var forca := CORRENTE * (1.0 - smoothstep(CORRENTE_CHEIA, CORRENTE_RAIO, d))
+	var forca := (CORRENTE_BARBATANAS if Melhorias.nado_rapido() else CORRENTE) * (1.0 - smoothstep(CORRENTE_CHEIA, CORRENTE_RAIO, d))
+	if estatuas[1]:
+		forca *= smoothstep(ABRIGO.x, ABRIGO.y, armadura.global_position.distance_to(estatuas[1].global_position))
 	var fora := de / d
 	fora.y = maxf(fora.y, -0.1)  # não enterra o robô no fundo
 	fora = fora.normalized()

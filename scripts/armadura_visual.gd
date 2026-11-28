@@ -49,6 +49,7 @@ var _yaw := 0.0
 var _abaixa := 0.0  # 0 de pé, 1 abaixado (suavizado)
 var _senta := 0.0  # 0 de pé, 1 sentado (suavizado)
 var _levanta := 0.0  # abaixado ou sentado: quanto a bacia sobe para nenhuma peça entrar no chão
+var espera: Espera  # as animações de espera (só o robô do jogador; doc §169)
 var _malhas: Array[MeshInstance3D] = []
 var _pontos: Array[PackedVector3Array] = []
 const ABAIXA_DESCE := 0.42  # quanto a bacia desce abaixado, em alturas de armadura de 1 m de porte
@@ -477,6 +478,10 @@ func atualizar(delta: float, a) -> void:
 	_alvos.clear()
 	for k in j:
 		_alvos[k] = Vector3.ZERO
+	if espera == null and a is Armadura and caminho_modelo == "":
+		espera = Espera.new()
+	if espera:
+		espera.passo(delta, a, self)
 	var hv := Vector2(a.velocity.x, a.velocity.z).length()
 	# o corpo inteiro: no chão olha para onde anda; no voo segue o nariz, sobe, desce e inclina na curva
 	var yaw_alvo := _yaw
@@ -534,7 +539,7 @@ func atualizar(delta: float, a) -> void:
 	if a.manobra > 0.0 and a.manobra_lado != 0.0:
 		var k_m: float = 1.0 - a.manobra / Armadura.MANOBRA_TEMPO
 		volta = -a.manobra_lado * TAU * (k_m * k_m * (3.0 - 2.0 * k_m))
-	rotation = Vector3(lerpf(rotation.x, pitch_alvo, tc), _yaw, _rolagem + volta)
+	rotation = Vector3(lerpf(rotation.x, pitch_alvo, tc), _yaw + (espera.giro if espera else 0.0), _rolagem + volta)
 	# a volta é em torno do meio do corpo, não dos pés: sem isto o robô varria um arco largo em vez de girar no
 	# próprio eixo (o usuário achou o giro ruim, 2026-11-18)
 	var meio_corpo := Vector3(0, a.altura_corpo() * 0.5, 0)
@@ -706,7 +711,8 @@ func atualizar(delta: float, a) -> void:
 			aletas = 1.0
 	# abaixado ou sentado (só no chão): soma à pose de pé ou de passada
 	_abaixa = lerpf(_abaixa, 1.0 if a.postura == 1 else 0.0, 1.0 - exp(-9.0 * delta))
-	_senta = lerpf(_senta, 1.0 if a.postura == 2 and not a.no_assento else 0.0, 1.0 - exp(-6.0 * delta))
+	var quer_sentar: bool = a.postura == 2 or (espera != null and espera.senta)
+	_senta = lerpf(_senta, 1.0 if quer_sentar and not a.no_assento else 0.0, 1.0 - exp(-6.0 * delta))
 	if a.erguendo > 0.0 or a.no_assento:
 		_senta = 0.0  # levantando do chão: a pose vem de _erguer; num móvel, de _cadeira
 	if a.no_assento and not a.em_pane:
@@ -736,6 +742,8 @@ func atualizar(delta: float, a) -> void:
 			bob = (-SENTA_DESCE * s + _levanta) * Armadura.porte
 		if a.erguendo > 0.0:
 			bob = _erguer(1.0 - a.erguendo / Ajustes.ERGUER_TEMPO) * Armadura.porte
+		if espera:
+			bob += espera.aplicar(self)
 	var no_chao_baixo: bool = a.estado == Armadura.Estado.CHAO and not a.em_pane and not a.no_assento and (_abaixa > 0.01 or _senta > 0.01 or a.erguendo > 0.0)
 	if not no_chao_baixo:
 		_levanta = 0.0
@@ -798,7 +806,7 @@ func atualizar(delta: float, a) -> void:
 		_alvos[k] = Vector3(deg_to_rad(g.x), deg_to_rad(g.y), deg_to_rad(g.z))
 	# juntas vão até o alvo
 	# andando as juntas seguem de perto (senão a suavização come a passada); nas outras poses, mais macio
-	var t := 1.0 - exp(-lerpf(12.0, 34.0, _passada) * delta)
+	var t := 1.0 - exp(-maxf(lerpf(12.0, 34.0, _passada), espera.vel_juntas if espera else 0.0) * delta)
 	abertura_aletas = move_toward(abertura_aletas, aletas, delta * 3.0)
 	if esqueleto:
 		_aplicar_ossos(bob, t)
@@ -885,6 +893,8 @@ func atualizar(delta: float, a) -> void:
 		brilho = 0.05
 	mat_calor.emission_energy_multiplier = brilho
 	mat_calor.emission = Color(1.0, 0.42, 0.1).lerp(Color(1.0, 0.85, 0.65), smoothstep(0.8, 1.0, q))
+	if espera:
+		espera.depois(self, delta)
 
 
 var _lamina_no: MeshInstance3D
@@ -917,6 +927,8 @@ func _olhos(delta: float, a) -> void:
 		olhar = "tonto"
 	elif a.mirando_agora() or a.atirando > 0.0 or a.lancando > 0.0 or a.espada_t > 0.0:
 		olhar = "foco"
+	if espera and espera.olhar != "" and olhar == "normal":
+		olhar = espera.olhar
 	if expressao_forcada != "":
 		olhar = expressao_forcada
 	# piscar: fecha por um instante, a intervalos desiguais (em pane não pisca: já está quase fechado)
@@ -943,10 +955,15 @@ func _olhos(delta: float, a) -> void:
 				alto = 0.6
 				largo = 1.1
 				giro = 0.16 * s  # franzidos para dentro
+			"susto":
+				alto = 1.3
+				largo = 1.15
 		if _pisca_t > 0.0 and olhar != "pane":
 			alto = 0.08
 		if olhos_abertos < 1.0:
 			alto = lerpf(0.04, alto, clampf(olhos_abertos, 0.0, 1.0))
+		if espera and espera.olhos < 0.999 and olhar != "pane":
+			alto = lerpf(0.04, alto, clampf(espera.olhos, 0.0, 1.0))
 		var t := 1.0 - exp(-22.0 * delta)
 		no.scale = no.scale.lerp(Vector3(largo, alto, 1.0), t)
 		no.rotation.z = lerp_angle(no.rotation.z, giro, t)
@@ -964,14 +981,18 @@ func _torcer_luvas(delta: float, a) -> void:
 		if no == null:
 			continue
 		var reta: bool = (a.atirando > 0.0 or _mira_braco(a) or a.espada_t > 0.0) if lado == "D" else a.atirando_e > 0.0
+		var esp: bool = lado == "D" and espera != null
+		if esp and espera.reta:
+			reta = true
 		_luva_k[lado] = move_toward(float(_luva_k[lado]), 0.0 if (reta and not a.em_pane) else 1.0, delta * 7.0)
 		var k := smoothstep(0.0, 1.0, float(_luva_k[lado]))
-		no.rotation = Vector3(0.0, (PI * 0.5 if lado == "E" else -PI * 0.5) * k, 0.0)
+		no.rotation = Vector3(0.0, (PI * 0.5 if lado == "E" else -PI * 0.5) * k + (espera.luva if esp else 0.0), 0.0)
 		# e a mão fecha quando a luva está reta
 		if not _dedos.has(lado):
 			_dedos[lado] = modelo.find_child("dedos" + lado, true, false)
 		if _dedos[lado] is Node3D:
-			(_dedos[lado] as Node3D).rotation = Vector3(deg_to_rad(100.0) * (1.0 - k), 0.0, 0.0)
+			var fecha := (1.0 - k) if not (esp and espera.dedos >= 0.0) else espera.dedos
+			(_dedos[lado] as Node3D).rotation = Vector3(deg_to_rad(100.0) * fecha, 0.0, 0.0)
 
 
 ## Mirando com o braço direito: no modo de mísseis a mira é a do lançador do ombro, e o braço fica parado.
@@ -1004,6 +1025,9 @@ func _armas_do_punho(delta: float, a) -> void:
 		armado = armado and tem and not a.em_pane
 		_arma_k[lado] = move_toward(float(_arma_k[lado]), 1.0 if armado else 0.0, delta * 6.0)
 		var k := float(_arma_k[lado]) if arma_vitrine < 0.0 or not tem else arma_vitrine
+		if lado == "D" and tem and espera != null and espera.arma >= 0.0:
+			_arma_k[lado] = espera.arma  # conferindo a arma, parado (Espera)
+			k = espera.arma
 		var m := smoothstep(0.0, 1.0, clampf(k * 2.0, 0.0, 1.0))
 		var w := smoothstep(0.0, 1.0, clampf(k * 2.0 - 1.0, 0.0, 1.0))
 		punho.position = (_punho0[lado][0] as Vector3) + Vector3(0.0, 0.05 * m, 0.0)
@@ -1299,8 +1323,9 @@ func _animar_rabo(delta: float, a) -> void:
 		var local := raiz.global_basis.orthonormalized().inverse() * para_tras
 		_rabo_alvo = _rabo_alvo.lerp(local, 1.0 - exp(-8.0 * delta)).normalized()
 	# balanço: devagar e largo parado, curtinho e rápido esticado (a ponta tremula no vento)
-	_rabo_fase += delta * lerpf(2.4, 9.0, _rabo_estica)
-	var amp := deg_to_rad(lerpf(20.0, 5.0, _rabo_estica)) * (0.25 if a.em_pane else 1.0)
+	var anima := espera.rabo if espera else 0.0  # correndo atrás do rabo (Espera): balança rápido e largo
+	_rabo_fase += delta * lerpf(2.4, 9.0, _rabo_estica) * (1.0 + 2.2 * anima)
+	var amp := deg_to_rad(lerpf(20.0, 5.0, _rabo_estica)) * (0.25 if a.em_pane else 1.0) * (1.0 + 0.6 * anima)
 	var t := 1.0 - exp(-12.0 * delta)
 	for i in _rabo.size():
 		var d := _rabo_dir[i]

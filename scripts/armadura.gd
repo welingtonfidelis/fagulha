@@ -518,6 +518,12 @@ func _passo(delta: float) -> void:
 	if no_assento:
 		_passo_assento(delta)
 		return
+	# cochilando sentado (a `Espera`): o primeiro botão só acorda, e o robô levanta pelo `erguendo` (o X não pula)
+	if visual and visual.espera and visual.espera.dormindo() and Espera.botao_agora():
+		visual.espera.acordar(self)
+		velocity = Vector3(0.0, minf(velocity.y, 0.0), 0.0)
+		move_and_slide()
+		return
 	if Input.is_action_just_pressed("luz") and Melhorias.tem("farol"):
 		luz_ligada = not luz_ligada
 	var mira := camera.mira() if camera else -global_basis.z
