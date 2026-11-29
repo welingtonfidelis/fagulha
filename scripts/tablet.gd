@@ -606,7 +606,7 @@ static func icone(cv: CanvasItem, tipo: String, p: Vector2, lado: float, cor: Co
 			cv.draw_line(p + Vector2(r * 0.33, -r * 0.7), p + Vector2(r * 0.33, r * 0.9), cor, 1.6, true)
 		"cristal":
 			cristal(cv, p, r * 0.75, cor)
-		"continuar", "comandos", "simulacao", "ajustes", "sair", "novo", "acordar", "casa", "voltar", "album", "historia", "apagar", "sim", "nao":
+		"continuar", "comandos", "simulacao", "ajustes", "sair", "novo", "acordar", "casa", "voltar", "album", "historia", "apagar", "sim", "nao", "atualizar":
 			_figura_menu(cv, tipo, p, lado, cor, fundo)
 		_:
 			Icones.desenhar(cv, tipo, p, lado / 32.0, cor, 2.0)
@@ -674,6 +674,16 @@ static func _figura_menu(cv: CanvasItem, tipo: String, centro: Vector2, tam: flo
 			cv.draw_colored_polygon(PackedVector2Array([c + Vector2(0, -r * 0.85), c + Vector2(r * 0.85, -r * 0.05), c + Vector2(-r * 0.85, -r * 0.05)]), cor)
 			cv.draw_rect(Rect2(c.x - r * 0.6, c.y - r * 0.1, r * 1.2, r * 0.85), cor)
 			cv.draw_rect(Rect2(c.x - r * 0.17, c.y + r * 0.25, r * 0.34, r * 0.5), fundo)
+		"atualizar":
+			# a seta em volta (renovar) com a seta de baixar no meio (doc §171)
+			var a1 := PI * 1.42
+			cv.draw_arc(c, r * 0.78, -PI * 0.18, a1, 24, cor, 3.0, true)
+			var pe := c + Vector2.from_angle(a1) * r * 0.78
+			var tg := Vector2(-sin(a1), cos(a1))
+			var nr := Vector2(cos(a1), sin(a1))
+			cv.draw_colored_polygon(PackedVector2Array([pe + tg * r * 0.4, pe - tg * r * 0.06 + nr * r * 0.3, pe - tg * r * 0.06 - nr * r * 0.3]), cor)
+			cv.draw_line(c + Vector2(0, -r * 0.36), c + Vector2(0, r * 0.12), cor, 3.0, true)
+			cv.draw_colored_polygon(PackedVector2Array([c + Vector2(0, r * 0.4), c + Vector2(-r * 0.24, r * 0.1), c + Vector2(r * 0.24, r * 0.1)]), cor)
 		"voltar":
 			cv.draw_line(c + Vector2(r * 0.8, 0), c + Vector2(-r * 0.5, 0), cor, 3.0, true)
 			cv.draw_colored_polygon(PackedVector2Array([c + Vector2(-r * 0.85, 0), c + Vector2(-r * 0.35, -r * 0.45), c + Vector2(-r * 0.35, r * 0.45)]), cor)

@@ -64,6 +64,20 @@ cp CREDITOS.md build/linux/
 
 Os pacotes das releases levam também o `LICENSE`, um `LEIA-ME.txt` e o `LICENCAS-GODOT.txt`, com a licença da Godot e dos componentes dela (sai de `Engine.get_license_text()`, `get_copyright_info()` e `get_license_info()`). O de Linux vai em `.tar.gz` para o executável não perder a permissão de rodar.
 
+### Atualização pelo próprio jogo
+
+Desde a 1.2.0, o jogo exportado pergunta ao GitHub se saiu versão nova e baixa só o que mudou, num pacote `.pck` assinado; ele entra na próxima vez que o jogo abrir (ajuste "Procurar atualizações"; detalhes na seção 171 da doc). Depois de exportar as builds inteiras de uma release, os pacotes saem com:
+
+```bash
+/usr/bin/python3 tools/publicar_atualizacao.py 1.2.1
+```
+
+Ele precisa da chave privada em `~/.config/fagulha/atualizacao.key` (fora do repositório) e grava tudo em `build/atualizacao/<versão>/`, para subir junto das builds inteiras. A prova de ponta a ponta, no Mac:
+
+```bash
+/usr/bin/python3 tools/teste_atualizacao.py /tmp/teste-atualizacao --github
+```
+
 ## Testes e fotos
 
 As duas baterias rodam sem janela. A do vale leva de 5 a 9 minutos.

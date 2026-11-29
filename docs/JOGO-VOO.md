@@ -5744,3 +5744,55 @@ Os dois cuidam do canteiro de plantar. O antigo fica agachado nas covas do meio;
   - a horta sem trombada;
   - o cachorro vira amigo no 3º toque;
   - o mural mostra as fotos.
+
+## 171. A atualização pelo próprio jogo (2026-11-29)
+
+Pedido do usuário: o jogo se atualizar sozinho, sem baixar a release do GitHub na mão. Das três saídas (loja, o próprio jogo, um lançador por fora), ficou a do próprio jogo, com os pacotes de diferença do Godot.
+
+### Como funciona
+
+- **A base** é a build inteira (o executável com o conteúdo dentro). A versão dela é a do `project.godot` (`config/version`, 1.2.0 nesta).
+- **O pacote** é um `.pck` só com o que mudou desde uma base, exportado com `--export-patch` e codificação por diferença (`patch_delta_encoding` nos três presets). Um por sistema e por base.
+- **O manifesto** (`atualizacao.json`, anexo da release) lista os pacotes por `sistema/base`, com o sha256 e o tamanho, e diz a versão e o motor (`4.7.2.stable`). Vai assinado com RSA: `atualizacao.json.sig`.
+- **O autoload `Atualizacao`** (`scripts/atualizacao.gd`) é o primeiro da lista:
+  - ao abrir, antes de qualquer outro script do jogo carregar, aplica o pacote guardado (`load_resource_pack` com troca dos arquivos), se a assinatura e o sha256 batem, se ele é desta base e deste motor e se é mais novo que a base;
+  - 8 s depois de abrir, pergunta a `api.github.com/repos/welingtonfidelis/fagulha/releases/latest`. Se a versão é mais nova e o manifesto tem pacote para esta build, baixa para `user://atualizacao/`, confere e guarda. Ele entra na próxima vez que o jogo abrir;
+  - sem pacote para esta build (motor novo, `project.godot` mudado, versão recusada), avisa que é preciso baixar o jogo inteiro.
+- **Segurança:** só HTTPS, assinatura conferida com a chave pública dentro do jogo, sha256 do pacote, nome do arquivo sem pasta. A chave privada fica em `~/.config/fagulha/atualizacao.key`, fora do repositório: sem ela não sai pacote novo, e a próxima build inteira teria de trazer outra chave pública.
+- **Pacote que quebra o jogo:** cada abertura com pacote conta uma tentativa, e 15 s rodando zera a conta. Depois de duas aberturas seguidas que não chegaram aos 15 s, a terceira descarta o pacote, a versão fica recusada e o jogo pede o download inteiro.
+- **Só no jogo exportado.** Rodando pelo projeto (editor, testes, fotos), nada é aplicado nem procurado.
+
+### O que um pacote não leva
+
+O que o motor lê antes do primeiro autoload fica sempre o da base:
+
+- o `project.godot`: entradas de controle, autoloads, globais de shader e ajustes do projeto;
+- o próprio `scripts/atualizacao.gd`.
+
+Mudou um desses (ou o Godot), a release vai só com o jogo inteiro para quem tem aquela base. O `tools/publicar_atualizacao.py` confere isso sozinho.
+
+### Na tela
+
+- **Ajustes:** linha nova "Procurar atualizações" (ligada; desligada, o jogo não usa a internet). Do lado direito, a versão que está rodando e o que a atualização está fazendo, com a barra do download.
+- **Abertura:** a versão embaixo da tela da esquerda e, quando há notícia, uma pílula: "Atualizado para a 1.2.1", "Baixando a 1.2.2… 42%", "A 1.2.2 entra quando abrir de novo" ou "Saiu a 1.3.0: baixe o jogo no GitHub".
+- Fotos: `tools/fotos_atualizacao.gd -- --teste-vale <pasta>/`.
+
+### Como publicar uma versão
+
+1. Subir a versão no `project.godot` e nos presets de Windows e Mac.
+2. Exportar as três builds inteiras e montar os pacotes da release, como antes. Elas serão as bases das próximas.
+3. Rodar `/usr/bin/python3 tools/publicar_atualizacao.py <versão>`. Ele baixa as builds das releases anteriores (desde a 1.2.0, as quatro últimas) para `build/bases/`, exporta um pacote por sistema e por base que serve, grava o manifesto, assina e confere.
+4. Publicar a release com as builds inteiras e tudo de `build/atualizacao/<versão>/`. Ela precisa ficar como a "latest".
+
+A primeira versão que alguém recebe por pacote é a 1.2.1: quem tiver a 1.2.0 inteira.
+
+### A prova
+
+`/usr/bin/python3 tools/teste_atualizacao.py <pasta> [--github]` faz o ciclo inteiro no Mac:
+
+1. exporta a base;
+2. muda uma cópia do projeto (uma constante e uma classe nova) e exporta o pacote;
+3. serve uma release falsa em 127.0.0.1;
+4. roda a base sem janela e confere: baixar, abrir na versão nova (constante e classe novas), o jogo inteiro sem erro, o pacote estragado descartado, o manifesto mexido recusado e, com `--github`, a pergunta ao GitHub de verdade.
+
+O jogo exportado não roda script de fora com `-s`. Por isso o atualizador tem a opção `--atualizacao-diagnostico[=res://x.gd]`: espera a procura acabar, imprime uma linha `DIAG {…}` com o estado e fecha. Com o script, junta o que o `diagnostico()` dele devolve; o teste põe um só no pacote (`scripts/marca_patch.gd`, a classe nova). No Mac, a pasta de dados do jogo é `~/Library/Application Support/Godot/app_userdata/Fagulha- Em Busca do Sossego/` (a Godot troca os dois-pontos por hífen).

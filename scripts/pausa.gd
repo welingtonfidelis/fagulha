@@ -56,6 +56,7 @@ const COR := {"continuar": Tablet.LARANJA_V, "comandos": Tablet.AZUL, "simulacao
 	"voltar": Tablet.CINZA}
 const VERDE_AGUA := Color(0.3, 0.65, 0.65)
 const PETROLEO := Color(0.2, 0.5, 0.5)
+const COR_ATUALIZAR := Color(0.33, 0.6, 0.42)  # a atualização pelo próprio jogo (doc §171)
 const SEPARADOR_FAISCA := 30.0  # px na aba Memórias entre as da ilha e as lembranças do Faísca
 
 var armadura: Armadura
@@ -93,6 +94,7 @@ var _botao_qualidade: BotaoTablet
 var _botao_sens: BotaoTablet
 var _botao_eixo: BotaoTablet
 var _botao_vibra: BotaoTablet
+var _botao_atualizar: BotaoTablet
 var _voltar_ajustes: BotaoTablet
 var _ajuste_sel := "qualidade"
 
@@ -301,6 +303,8 @@ func _montar_ajustes() -> void:
 	_botao_eixo = _linha_ajuste("inverter_y", "Olhar para cima e para baixo", "setas_v", Tablet.LILAS, Rect2(x0, y, w, 118))
 	y += 128
 	_botao_vibra = _linha_ajuste("vibra", "Vibração do controle", "vibra", Color(0.85, 0.6, 0.2), Rect2(x0, y, w, 74))
+	y += 84
+	_botao_atualizar = _linha_ajuste("atualizar", "Procurar atualizações", "atualizar", COR_ATUALIZAR, Rect2(x0, y, w, 74))
 	y += 84
 	_voltar_ajustes = _botao(_pagina_ajustes, "Voltar", "", _fechar_ajustes, "voltar")
 	_voltar_ajustes.position = Vector2(x0, y)
@@ -635,6 +639,15 @@ func _p_abertura(c: Control, L: Rect2, R: Rect2) -> void:
 	Tablet.caixa(c, Rect2(Vector2(-8, -1), Vector2(16, 14)), Color(0.95, 0.96, 0.98), 4)
 	c.draw_rect(Rect2(Vector2(-8, 3), Vector2(16, 3)), Tablet.FRISO)
 	c.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	# a versão e, quando há, a notícia da atualização (doc §171)
+	var aviso := _aviso_atualizacao()
+	if aviso != "":
+		var pr := Rect2(L.position.x + 24, L.end.y - 92, L.size.x - 48, 46)
+		Tablet.caixa(c, pr, Color(0.07, 0.09, 0.2, 0.6), 23)
+		c.draw_circle(pr.position + Vector2(25, 23), 16, COR_ATUALIZAR)
+		Tablet.icone(c, "atualizar", pr.position + Vector2(25, 23), 22, Color.WHITE, COR_ATUALIZAR)
+		Tablet.texto(c, pr.position + Vector2(50, 29), aviso, 16, Color(1.0, 0.97, 0.9), true)
+	Tablet.texto(c, Vector2(L.position.x, L.end.y - 20), "versão " + _versao(), 14, Color(1.0, 0.97, 0.9, 0.6), false, HORIZONTAL_ALIGNMENT_CENTER, L.size.x)
 	Tablet.cantos(c, L, 18, Tablet.CASCA)
 	Tablet.caixa(c, L.grow(3), Color(0, 0, 0, 0), 20, Tablet.MOLDURA, 3)
 	# o nome
@@ -643,6 +656,34 @@ func _p_abertura(c: Control, L: Rect2, R: Rect2) -> void:
 	Tablet.texto(c, Vector2(L.position.x, L.position.y + 160), "Em Busca do Sossego", 21, Color(1.0, 0.9, 0.78), false, HORIZONTAL_ALIGNMENT_CENTER, L.size.x)
 	Tablet.status(c, R, R, "Fagulha")
 	Tablet.rodape(c, R, [["x", "escolher"]])
+
+
+## O autoload da atualização (doc §171). Buscado na hora, não pelo nome: os scripts rodados com `-s` (fotos e
+## testes) compilam antes de os autoloads existirem, e citar o nome aqui quebraria a compilação deles.
+func _at() -> Node:
+	return get_node_or_null("/root/Atualizacao")
+
+
+func _versao() -> String:
+	var at = _at()
+	return String(at.versao) if at else str(ProjectSettings.get_setting("application/config/version", ""))
+
+
+## A frase curta da atualização na tela de abertura ("" sem notícia).
+func _aviso_atualizacao() -> String:
+	var at = _at()
+	if at == null:
+		return ""
+	match String(at.estado):
+		"baixando":
+			return "Baixando a %s… %d%%" % [at.nova, roundi(float(at.progresso()) * 100.0)]
+		"pronta":
+			return "A %s entra quando abrir de novo" % at.nova
+		"inteira":
+			return "Saiu a %s: baixe o jogo no GitHub" % at.nova
+	if bool(at.recem_aplicado):
+		return "Atualizado para a %s" % at.versao
+	return ""
 
 
 ## O Continuar grande da abertura: a figura, o nome, o que faz e o que a partida já tem, em figuras.
@@ -689,8 +730,8 @@ func _pintar_ajuste(b: Control, r: Rect2, foco: bool, sobre: bool, chave: String
 			b.draw_colored_polygon(PackedVector2Array([Vector2(r.size.x - 34, 84), Vector2(r.size.x - 46, 76), Vector2(r.size.x - 46, 92)]), Color(Tablet.TINTA, 0.5))
 		"inverter_y":
 			_segmentos(b, Rect2(18, 64, r.size.x - 36, 40), ["normal", "invertido"], 1 if bool(Guardado.ajuste("inverter_y")) else 0)
-		"vibra":
-			var ligada := bool(Guardado.ajuste("vibra"))
+		"vibra", "atualizar":
+			var ligada := bool(Guardado.ajuste(chave))
 			var p := Vector2(r.size.x - 82, 20)
 			Tablet.caixa(b, Rect2(p, Vector2(64, 34)), Color(0.3, 0.62, 0.38) if ligada else Color(Tablet.TINTA, 0.2), 17)
 			b.draw_circle(p + Vector2(47 if ligada else 17, 17), 13, Color.WHITE)
@@ -710,7 +751,7 @@ func _p_ajustes(c: Control, L: Rect2, R: Rect2) -> void:
 	Tablet.status(c, L, R, "Ajustes", COR["ajustes"])
 	_cabecalho(c, L, "Ajustes")
 	var nomes := {"qualidade": "Qualidade do desenho", "sensibilidade": "Sensibilidade da câmera", "inverter_y": "Olhar para cima e para baixo",
-		"vibra": "Vibração do controle", "voltar": "Ajustes"}
+		"vibra": "Vibração do controle", "atualizar": "Atualizações", "voltar": "Ajustes"}
 	var sel := _ajuste_sel
 	Tablet.texto(c, Vector2(R.position.x + 24, R.position.y + 90), nomes.get(sel, "Ajustes"), 26, Tablet.TINTA, true)
 	var quadro := Rect2(R.position.x + 16, R.position.y + 112, R.size.x - 32, 170)
@@ -760,14 +801,37 @@ func _p_ajustes(c: Control, L: Rect2, R: Rect2) -> void:
 					c.draw_arc(cen, 62 + k * 12, -0.5, 0.5, 10, Color(0.85, 0.6, 0.2, 0.8 - k * 0.2), 3.0, true)
 					c.draw_arc(cen, 62 + k * 12, PI - 0.5, PI + 0.5, 10, Color(0.85, 0.6, 0.2, 0.8 - k * 0.2), 3.0, true)
 			texto = "O controle treme nos golpes, no pouso e nos tiros."
+		"atualizar":
+			# a versão que está rodando e o que a atualização está fazendo (doc §171)
+			Tablet.caixa(c, quadro, Color(Tablet.TINTA, 0.06), 16)
+			var ligado := bool(Guardado.ajuste("atualizar"))
+			var cen := quadro.position + Vector2(68, 70)
+			var circ := COR_ATUALIZAR if ligado else Color(Tablet.TINTA, 0.3)
+			c.draw_circle(cen, 40, circ)
+			Tablet.icone(c, "atualizar", cen, 50, Color.WHITE, circ)
+			var at = _at()
+			Tablet.texto(c, quadro.position + Vector2(128, 62), "versão " + _versao(), 28, Tablet.TINTA, true)
+			var fr: String = at.frase() if at else ""
+			if fr == "":
+				fr = "Procura quando o jogo abre." if ligado else "Não procura atualizações."
+			Tablet.paragrafo(c, quadro.position + Vector2(128, 90), fr, quadro.size.x - 144, 16, Color(Tablet.TINTA, 0.72), 3)
+			var est: String = String(at.estado) if at else ""
+			if est == "baixando":
+				var barra := Rect2(quadro.position.x + 20, quadro.end.y - 30, quadro.size.x - 40, 12)
+				Tablet.caixa(c, barra, Color(Tablet.TINTA, 0.12), 6)
+				Tablet.caixa(c, Rect2(barra.position, Vector2(maxf(barra.size.x * float(at.progresso()), 12.0), barra.size.y)), COR_ATUALIZAR, 6)
+			if est == "inteira":
+				texto = "Baixe o jogo inteiro em %s e ponha por cima do que você tem: o progresso fica guardado." % at.get_script().get_script_constant_map().get("PAGINA", "GitHub")
+			else:
+				texto = "Ligado, o jogo pergunta ao GitHub se saiu versão nova e baixa só o que mudou. Ela entra na próxima vez que o jogo abrir. Desligado, o jogo não usa a internet."
 	Tablet.paragrafo(c, Vector2(R.position.x + 24, R.position.y + 352), texto, R.size.x - 48, 18, Tablet.TINTA, 4)
-	if sel in ["qualidade", "sensibilidade", "inverter_y", "vibra"]:
+	if sel in ["qualidade", "sensibilidade", "inverter_y", "vibra", "atualizar"]:
 		var dica := Rect2(R.position.x + 16, R.position.y + 470, R.size.x - 32, 70)
 		Tablet.caixa(c, dica, Color(Tablet.TINTA, 0.06), 16)
 		Tablet.botao(c, "esq", dica.position + Vector2(34, 35), 28)
 		Tablet.botao(c, "dir", dica.position + Vector2(70, 35), 28)
 		Tablet.texto(c, dica.position + Vector2(98, 42), "mudam o valor", 17, Tablet.TINTA, true)
-	Tablet.rodape(c, R, [["x", "mudar" if sel in ["qualidade", "sensibilidade", "inverter_y", "vibra"] else "escolher"], ["o", "voltar"]])
+	Tablet.rodape(c, R, [["x", "mudar" if sel in ["qualidade", "sensibilidade", "inverter_y", "vibra", "atualizar"] else "escolher"], ["o", "voltar"]])
 
 
 ## Uma paisagenzinha para comparar a qualidade: mais árvores, capim e sombra a cada degrau.
@@ -1115,6 +1179,7 @@ func _escrever_ajustes() -> void:
 		[_botao_sens, "%d de 5" % (sens + 1), "quanto a câmera gira com o analógico direito e o mouse"],
 		[_botao_eixo, "invertido" if bool(Guardado.ajuste("inverter_y")) else "normal", "invertido: empurrar o analógico para a frente olha para baixo"],
 		[_botao_vibra, "ligada" if bool(Guardado.ajuste("vibra")) else "desligada", "o controle treme nos golpes, no pouso e nos tiros"],
+		[_botao_atualizar, "ligado" if bool(Guardado.ajuste("atualizar")) else "desligado", "pergunta ao GitHub se saiu versão nova"],
 	]
 	for v: Array in valores:
 		var b: Button = v[0]
@@ -1133,6 +1198,10 @@ func _mudar_ajuste(chave: String, passo: int, volta := true) -> void:
 		_:
 			Guardado.por_ajuste(chave, not bool(Guardado.ajuste(chave)))
 	_aplicar()
+	if chave == "atualizar":
+		var at = _at()
+		if at:
+			at.ajuste_mudou(bool(Guardado.ajuste("atualizar")))
 
 
 func _aplicar() -> void:
