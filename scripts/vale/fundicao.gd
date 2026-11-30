@@ -418,6 +418,38 @@ static func _colisao_de(corpo: StaticBody3D, caixa: AABB, xf: Transform3D) -> vo
 		Obstaculos.registrar_forma(f, cs.transform, PISO)
 
 
+## Colisão de uma peça de pacote pela própria malha (os triângulos, no lugar e no tamanho dela), para as
+## máquinas vazadas: a caixa que envolve o modelo fechava o vão por onde o robô passa.
+static func _colisao_malha(corpo: StaticBody3D, no: Node3D, xf: Transform3D) -> void:
+	var faces := PackedVector3Array()
+	for mi: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
+		var local := Transform3D.IDENTITY
+		var n: Node = mi
+		while n != no:
+			local = (n as Node3D).transform * local
+			n = n.get_parent()
+		var t := xf * local
+		for ponto in mi.mesh.get_faces():
+			faces.append(t * ponto)
+	var forma := ConcavePolygonShape3D.new()
+	forma.set_faces(faces)
+	var cs := CollisionShape3D.new()
+	cs.shape = forma
+	corpo.add_child(cs)
+
+
+## Para quem desvia (os inimigos), uma máquina vazada são só as duas paredes do vão, que corre no x do modelo.
+## Medidas no tamanho do modelo: `comp` o comprimento, `alto` a altura, `vao` a meia largura do vão e `borda` a
+## meia largura da máquina.
+static func _paredes_desvio(xf: Transform3D, comp: float, alto: float, vao: float, borda: float) -> void:
+	var e := xf.basis.get_scale()
+	var b := xf.basis.orthonormalized()
+	for s: float in [-1.0, 1.0]:
+		var f := BoxShape3D.new()
+		f.size = Vector3(comp, alto, borda - vao) * e
+		Obstaculos.registrar_forma(f, Transform3D(b, xf * Vector3(0, alto * 0.5, s * (vao + borda) * 0.5)), PISO)
+
+
 ## Uma peça do MegaKit (as da base), com o meio da base na origem.
 static func _megakit(v: Node3D, nome: String, xf: Transform3D, fer := 0.5, mus := 0.35, corpo: StaticBody3D = null) -> Node3D:
 	var chave := "mk_" + nome
@@ -458,21 +490,21 @@ static func _forja(v: Node3D, corpo: StaticBody3D, p: Vector3, giro: float) -> v
 	var b := Basis(Vector3.UP, giro)
 	var escuro := _mat(Color(0.12, 0.11, 0.1), 0.3, 0.1)
 	var ferro := Color(0.98, 0.86, 0.74)
-	# o corpo (com uma caixa invisível de colisão) e o que vai em cima
-	_kit(v, "machine-fortified", Transform3D(b.scaled(Vector3.ONE * 4.6), p), ferro, 0.45, 0.2)
-	var cs := CollisionShape3D.new()
-	var f := BoxShape3D.new()
-	f.size = Vector3(5.6, 6.2, 7.4)
-	cs.shape = f
-	cs.transform = Transform3D(b, p + Vector3(0, 3.1, 0))
-	corpo.add_child(cs)
-	Obstaculos.registrar_forma(f, cs.transform, PISO)
+	# o corpo e o que vai em cima. O corpo é vazado: um túnel de 4,5 × 3,1 m o atravessa no x da forja, e a
+	# colisão vem da própria malha para o robô entrar nele (antes era uma caixa inteira de 5,6 × 6,2 × 7,4 m que
+	# fechava o vão; pedido do usuário, 2026-11-29)
+	var xf_corpo := Transform3D(b.scaled(Vector3.ONE * 4.6), p)
+	_colisao_malha(corpo, _kit(v, "machine-fortified", xf_corpo, ferro, 0.45, 0.2), xf_corpo)
+	_paredes_desvio(xf_corpo, 1.2, 1.35, 0.495, 0.8)
 	_kit(v, "hopper-high-round", Transform3D(b.scaled(Vector3.ONE * 3.0), p + Vector3(0, 6.1, 0)), ferro, 0.5, 0.25, corpo)
 	for i in 3:
 		_kit(v, "pipe-large-long", Transform3D((b * Basis(Vector3(0, 0, 1), PI * 0.5)).scaled(Vector3.ONE * 1.7), p + b * Vector3(2.9, 1.7 + i * 3.4, 1.6)), ferro, 0.55, 0.2, corpo)
 	_kit(v, "pipe-large-valve", Transform3D((b * Basis(Vector3(0, 0, 1), PI * 0.5)).scaled(Vector3.ONE * 1.7), p + b * Vector3(2.9, 11.0, 1.6)), ferro, 0.55, 0.2)
 	_kit(v, "piston-round", Transform3D(b.scaled(Vector3.ONE * 2.6), p + b * Vector3(-4.6, 0, 1.4)), ferro, 0.45, 0.25, corpo)
-	_kit(v, "machine-window", Transform3D((b * Basis(Vector3.UP, PI * 0.5)).scaled(Vector3.ONE * 2.6), p + b * Vector3(5.0, 0, 0.5)), ferro, 0.5, 0.3, corpo)
+	# a máquina de janela também é vazada (vão de 2,6 × 1,8 m, de lado a lado da forja)
+	var xf_janela := Transform3D((b * Basis(Vector3.UP, PI * 0.5)).scaled(Vector3.ONE * 2.6), p + b * Vector3(5.0, 0, 0.5))
+	_colisao_malha(corpo, _kit(v, "machine-window", xf_janela, ferro, 0.5, 0.3), xf_janela)
+	_paredes_desvio(xf_janela, 1.2, 1.29, 0.505, 0.72)
 	# a boca: um vão escuro com o fogo no fundo
 	_caixa(v, corpo, Vector3(3.8, 3.0, 0.3), Transform3D(b, p + b * Vector3(0, 2.0, -3.72)), escuro, false)
 	var fogo := _luz(FOGO, 3.2)

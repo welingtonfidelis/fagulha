@@ -159,7 +159,8 @@ func _montar() -> void:
 	add_child(_icone)
 
 
-## A casinha dele na laje da base, com a porta para o campo (existe desde o começo: casinha vazia é pista).
+## O lugar da casinha dele na laje da base, com a porta para o campo. A casinha só aparece quando ele vira
+## amigo (pedido do usuário, 2026-11-29); antes disso a base não tem nada dele.
 func _por_casinha() -> void:
 	if not BaseVale.t_base.origin.is_finite() or BaseVale.t_base == Transform3D.IDENTITY:
 		return
@@ -169,6 +170,13 @@ func _por_casinha() -> void:
 	casa_frente = (tb.basis * Vector3(0, 0, -1))
 	casa_frente.y = 0.0
 	casa_frente = casa_frente.normalized()
+	if amigo:
+		_montar_casinha()
+
+
+func _montar_casinha() -> void:
+	if _casinha != null or not casa.is_finite():
+		return
 	_casinha = (load(CASINHA) as PackedScene).instantiate() as Node3D
 	_casinha.name = "CasinhaDoCachorro"
 	_casinha.top_level = true  # fica na base (o nó do cachorro anda com ele)
@@ -372,6 +380,7 @@ func _tocar() -> void:
 func _virar_amigo() -> void:
 	amigo = true
 	modo = "segue"
+	_montar_casinha()
 	_icone.visible = false
 	_ficha()
 	if Guardado.ativo:

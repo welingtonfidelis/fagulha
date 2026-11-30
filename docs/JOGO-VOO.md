@@ -5695,7 +5695,7 @@ As lembranças do foguista, do marujo e do sanfoneiro foram ajustadas aos lugare
 
 ### O cachorrinho voador (`scripts/vale/cachorro_voador.gd`)
 
-O modelo vem de `tools/vale/cachorro.py`: voo A, com jatinhos nas patas; escala 0,8. A casinha fica do lado do sofá.
+O modelo vem de `tools/vale/cachorro.py`: voo A, com jatinhos nas patas; escala 0,8. A casinha fica do lado do sofá. Ela só aparece quando ele vira amigo (pedido do usuário, 2026-11-29); antes a base não tem nada dele.
 
 - **Solto, nas Fontes Quentes:** brinca em volta do gêiser e, quando ele jorra, sobe no jato. Com o robô chegando, faz a reverência de brincar e foge num pulinho de jato. Depois de cada fuga, fica 2 s parado: é pega-pega. Três toques (corações e latido) abrem a lembrança dele, e ele passa a ir junto.
 - **Amigo:**
@@ -5796,3 +5796,17 @@ A primeira versão que alguém recebe por pacote é a 1.2.1: quem tiver a 1.2.0 
 4. roda a base sem janela e confere: baixar, abrir na versão nova (constante e classe novas), o jogo inteiro sem erro, o pacote estragado descartado, o manifesto mexido recusado e, com `--github`, a pergunta ao GitHub de verdade.
 
 O jogo exportado não roda script de fora com `-s`. Por isso o atualizador tem a opção `--atualizacao-diagnostico[=res://x.gd]`: espera a procura acabar, imprime uma linha `DIAG {…}` com o estado e fecha. Com o script, junta o que o `diagnostico()` dele devolve; o teste põe um só no pacote (`scripts/marca_patch.gd`, a classe nova). No Mac, a pasta de dados do jogo é `~/Library/Application Support/Godot/app_userdata/Fagulha- Em Busca do Sossego/` (a Godot troca os dois-pontos por hífen).
+
+## 172. Consertos da 1.2: o vão das máquinas da forja (2026-11-29)
+
+O usuário apontou que, na Fundição, não dava para entrar no vão das máquinas na cabeça da esteira, mesmo o robô cabendo ali.
+
+- **A causa:** o corpo da forja (`machine-fortified`, ×4,6) tem um túnel de 4,5 × 3,1 m que o atravessa no x da forja, mas a colisão era uma caixa inteira de 5,6 × 6,2 × 7,4 m. A máquina de janela ao lado (`machine-window`, ×2,6) tem um vão de 2,6 × 1,8 m e também usava a caixa que envolve o modelo.
+- **O conserto:** as duas usam a própria malha como colisão (`Fundicao._colisao_malha`, um `ConcavePolygonShape3D` com os triângulos no lugar e no tamanho da peça). Para quem desvia (`Obstaculos`), cada uma conta só as duas paredes do vão (`_paredes_desvio`), e o corredor fica livre.
+- **O túnel do corpo dá de cara com a máquina de janela** do outro lado, a 0,3 m. Ele vira um nicho de 5,5 m de fundo, com entrada pelo lado do pistão. O vão da máquina de janela atravessa de ponta a ponta, por baixo da barra.
+- **Prova:** `tools/fotos_forja.gd -- --teste-vale <pasta>/` anda com o robô para dentro dos dois vãos e fotografa. Antes ele parava na boca (z −273,1 e x −616,7). Agora vai até o fundo do túnel (z −267,2) e atravessa a máquina de janela (x −624,3).
+- **A casinha do cachorro** (§170) só aparece quando ele vira amigo; `tools/fotos_casinha.gd` fotografa a laje antes e depois.
+
+**Estado:** testes OK em 2026-11-30 (vale 118, voo 94, simulação 28).
+
+**A versão 1.2.0** saiu em 2026-11-30, a pedido do usuário. Ela junta as §169 a §172. Vai com três pacotes: Linux (`.tar.gz`), Windows (`.zip`) e Mac (`.zip`, universal). Cada um leva o `LEIA-ME.txt`, que agora explica a atualização pelo jogo, e as licenças. Vai também o manifesto da atualização (`atualizacao.json` e `.sig`) assinado e sem pacotes, porque nenhuma build anterior tem o atualizador: quem tem a 1.2.0 vê "em dia". A 1.2.1 será a primeira a chegar por pacote. Release: https://github.com/welingtonfidelis/fagulha/releases/tag/v1.2.0.
