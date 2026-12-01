@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d02iarmyjfm4"
-path="res://.godot/imported/parquinho_parquinho.png-2fcfd0ff0ae78348bf2b3a74a3c09f42.ctex"
+path.bptc="res://.godot/imported/parquinho_parquinho.png-2fcfd0ff0ae78348bf2b3a74a3c09f42.bptc.ctex"
+path.astc="res://.godot/imported/parquinho_parquinho.png-2fcfd0ff0ae78348bf2b3a74a3c09f42.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "9df7c70fa738a5dff06306c40ab62edf"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vale/vilarejo/parquinho_parquinho.png"
-dest_files=["res://.godot/imported/parquinho_parquinho.png-2fcfd0ff0ae78348bf2b3a74a3c09f42.ctex"]
+dest_files=["res://.godot/imported/parquinho_parquinho.png-2fcfd0ff0ae78348bf2b3a74a3c09f42.bptc.ctex", "res://.godot/imported/parquinho_parquinho.png-2fcfd0ff0ae78348bf2b3a74a3c09f42.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

@@ -3,20 +3,22 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d2ilygxfla4yi"
-path="res://.godot/imported/folha_betula.png-8515fb885cba28b04d9e08a314418b28.ctex"
+path.bptc="res://.godot/imported/folha_betula.png-8515fb885cba28b04d9e08a314418b28.bptc.ctex"
+path.astc="res://.godot/imported/folha_betula.png-8515fb885cba28b04d9e08a314418b28.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vale/q/folha_betula.png"
-dest_files=["res://.godot/imported/folha_betula.png-8515fb885cba28b04d9e08a314418b28.ctex"]
+dest_files=["res://.godot/imported/folha_betula.png-8515fb885cba28b04d9e08a314418b28.bptc.ctex", "res://.godot/imported/folha_betula.png-8515fb885cba28b04d9e08a314418b28.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

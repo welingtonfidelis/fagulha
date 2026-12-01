@@ -5699,7 +5699,7 @@ O modelo vem de `tools/vale/cachorro.py`: voo A, com jatinhos nas patas; escala 
 
 - **Solto, nas Fontes Quentes:** brinca em volta do gêiser e, quando ele jorra, sobe no jato. Com o robô chegando, faz a reverência de brincar e foge num pulinho de jato. Depois de cada fuga, fica 2 s parado: é pega-pega. Três toques (corações e latido) abrem a lembrança dele, e ele passa a ir junto.
 - **Amigo:**
-  - trota do lado, aos pulinhos (o capim do vale é mais alto que ele);
+  - trota do lado, com as patas no chão e o capim abrindo em volta dele, e galopa quando o robô corre (§176; antes ia aos pulinhos);
   - voa do lado com orelhas e rabo para trás;
   - paira quando o robô paira ou nada;
   - deita na frente do banco quando o robô senta;
@@ -5875,3 +5875,46 @@ Com `--tempos`, cada `Tempos.marca` mostra quanto a memória cresceu no passo. `
 - As fotos de `CopyFromScreen` saíram cinza (77, 77, 77, o fundo padrão da Godot) ou velhas enquanto a tela do laptop estava apagada por falta de uso. Uma tarefa que mexe o mouse 1 pixel (`SendInput`) acendeu a tela, e as fotos passaram a mostrar o carregamento e o menu em tela cheia e em janela. O `IsHungAppWindow` respondeu "travada" o tempo todo, até com o jogo desenhando, então não serve de medida.
 - **Fechar no meio da abertura deixava o jogo rodando sem janela.** O `force_process_and_drop_events` da Godot, no Windows, entrega todas as mensagens ao tratamento padrão do sistema, inclusive o pedido de fechar (X ou Alt+F4). O Windows destruía a janela e o jogo seguia rodando, com um núcleo ocupado e 3,4 GB, até ser encerrado à força. Rodada F: o processo continuava vivo 4 min depois. Agora o `Respiro._atender` chama `DisplayServer.process_events()` com a entrada da janela desligada só naquele instante (`set_disable_input`). Assim o sistema é atendido, o pedido de fechar chega à Godot e nenhuma tecla ou clique chega ao jogo. Rodada G: fechando aos 39 s, o jogo saiu em 9 s. Fechando no menu, sai em 5 s com o cache cheio (37 s na rodada B, com a máquina paginando).
 - `tools/medir_saida.gd -- --carregando [--no-mundo] [--segundos N]` pede para fechar no meio do carregamento ou com o mundo pronto e lista os nós com mais filhos. No Mac, o jogo sai em cerca de 1 s nos dois casos. O `Mapa` tem 33.670 filhos diretos.
+
+## 175. Texturas comprimidas na placa (2026-12-01)
+
+**O que estava acontecendo.** 370 texturas entravam na placa sem compressão (`compress/mode=0`, sem perda), 4 bytes por pixel: uns 545 MB. As maiores eram as da base, com 12 de 2048×2048 e 167 MB, e as do vilarejo, com 25 e 214 MB. O `.import` delas já pede `detect_3d/compress_to=1`, mas a Godot só converte a textura quando o editor abre um material 3D que a usa. Este projeto é importado sem o editor (`--headless --import`), então elas nunca foram convertidas. A base, as árvores e pedras da pasta `q` e o resto também não tinham mipmaps.
+
+**O que mudou.** `tools/comprimir_texturas.py` põe em `compress/mode=2` com `high_quality` as texturas de 11 pastas do mapa: vilarejo, base, `q`, amigos (mural e ícones), acampamentos, ferrugem, comboio, móveis, morcego, Fundição e o desenho do Faísca. São 103 texturas. No PC saem em BC7; no Mac, também em ASTC, que o Mac pede.
+- As opacas ganham mipmaps.
+- As que têm recorte pelo alfa (folhas, flores, moita e planta da pasta `q`, com `corte` no `vale_tex.gdshader`) ficam sem mipmaps. Assim o alfa não se mistura de longe e as copas não afinam.
+- Ficam de fora, de propósito: o corpo do robô (`assets/vale/corpo`, sempre de perto, 22 MB), as partículas da Kenney (alfa suave) e as telas do jogo (`assets/ui`).
+- Textura nova numa dessas pastas entra crua de novo. Depois de adicioná-la ao git, rode o script e reimporte (`godot --headless --path . --import`, uns 4 min).
+
+**Resultado no Mac** (`tools/fotos_texturas.gd -- --teste-vale <pasta>/`: fotos e tempo de quadro sem vsync, em 8 pontos):
+- A memória de vídeo caiu de 1.216 para 879 MB (−336 MB). A memória do motor ficou igual.
+
+| Ponto | Quadro antes | Quadro depois |
+|---|---|---|
+| Base, do campo | 32,4 ms | 29,2 ms |
+| Base, o Faísca | 33,6 ms | 30,9 ms |
+| Cilindro | 29,3 ms | 27,8 ms |
+| Mural | 22,1 ms | 18,9 ms |
+| Praça do vilarejo | 16,7 ms | 15,3 ms |
+| Vilarejo do alto | 22,0 ms | 20,9 ms |
+| Mata, no chão | 29,5 ms | 25,0 ms |
+| Acampamento | 16,6 ms | 17,1 ms |
+
+- Em três rodadas de antes, cada ponto variou menos de 1 ms. Então a melhora de 3 a 4 ms na base, no mural e na mata é real; o acampamento ficou igual.
+- As fotos de antes e depois saem iguais de perto: mural, piso da base, cascas, acampamento e vilarejo. Só o capim, que mexe com o vento, muda entre elas.
+- O contador `RENDER_TEXTURE_MEM_USED` dá um número absurdo (estoura); o que vale é o `RENDER_VIDEO_MEM_USED`. O tempo de placa por viewport dá 0 no Mac.
+- No disco, as 103 texturas passam de 47 para 152 MB, porque a compressão de placa não vem compactada. No zip da release, crescem só uns 10 MB (de 46 para 56 MB) no Linux e no Windows. A do Mac leva os dois formatos.
+- No laptop com placa integrada, a placa usa a memória do computador, então a economia deve contar mais lá. Ainda não foi medido.
+
+## 176. O cachorrinho galopa e trota sem pular (2026-12-01)
+
+O usuário achou que o cachorro amigo andava saltando com o robô correndo. Ele ia aos pulinhos para aparecer acima do capim (§170), e o pulo crescia com a velocidade. A 7,5 m/s, eram 4 pulos de 30 cm por segundo, sem tocar o chão (flutuava entre 13 e 33 cm): parecia uma bola quicando. Depois de aprovar o galope, ele achou que o andar também saltava.
+- **Correndo** (`CachorroVoador`, de `GALOPE_DE` 4,5 a `GALOPE_ATE` 6,5 m/s, mistura em `_gal`), ele galopa:
+  - um salto baixo por passada (`GALOPE_ALTO`, 16 cm, só na metade do ciclo `_galope`); na outra metade, as patas no chão;
+  - 3,4 passadas por segundo a 7,5 m/s;
+  - patas: as da frente quase juntas e as de trás quase juntas, em oposição; no alto do salto esticadas (a da frente para a frente, que é o negativo, e a de trás para trás), no chão recolhidas debaixo do corpo;
+  - corpo: balança como cavalinho (nariz sobe no impulso e desce na chegada), a cabeça compensa, as orelhas vão para trás e o rabo estica.
+- **Andando** (3 m/s), trota com as patas no chão: as patas em diagonal e só o corpo subindo e descendo 2 cm a cada passo, no `_y` da pose.
+- **O capim abre em volta dele** como em volta do robô (`cao_capim`, global de shader, 0,2 a 0,75 m). Sem os pulinhos, ele sumia no capim alto. O "feliz" continua com os pulinhos de alegria parado, e a fuga, com o pulinho de jato.
+- `tools/filme_cachorro.gd -- --teste-vale <pasta>/ [--andando] [--quadros N]`, rodado com `--fixed-fps 30`: filma o cachorro de lado, num recorte em volta do chão debaixo dele (o pulo aparece contra o chão parado), e anota a altura do pulo e a velocidade em cada quadro. Os quadros viram GIF de antes e depois.
+- O robô do teste anda pelas ações `frente` e `correr` (`Input.action_press`). O `Armadura.analogico_teste` só diz o quanto o analógico está inclinado, não move o robô.

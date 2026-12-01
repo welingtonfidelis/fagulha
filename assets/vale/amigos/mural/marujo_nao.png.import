@@ -3,27 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://d1r4vg2ubqr3w"
-path="res://.godot/imported/marujo_nao.png-4b206a86f6996116c9950cab4dda412d.ctex"
+path.bptc="res://.godot/imported/marujo_nao.png-4b206a86f6996116c9950cab4dda412d.bptc.ctex"
+path.astc="res://.godot/imported/marujo_nao.png-4b206a86f6996116c9950cab4dda412d.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vale/amigos/mural/marujo_nao.png"
-dest_files=["res://.godot/imported/marujo_nao.png-4b206a86f6996116c9950cab4dda412d.ctex"]
+dest_files=["res://.godot/imported/marujo_nao.png-4b206a86f6996116c9950cab4dda412d.bptc.ctex", "res://.godot/imported/marujo_nao.png-4b206a86f6996116c9950cab4dda412d.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

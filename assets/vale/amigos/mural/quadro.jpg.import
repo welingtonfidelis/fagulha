@@ -3,27 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://7lk5kwcay1tp"
-path="res://.godot/imported/quadro.jpg-0c69f5b191fc49316ddc504d79d8753d.ctex"
+path.bptc="res://.godot/imported/quadro.jpg-0c69f5b191fc49316ddc504d79d8753d.bptc.ctex"
+path.astc="res://.godot/imported/quadro.jpg-0c69f5b191fc49316ddc504d79d8753d.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vale/amigos/mural/quadro.jpg"
-dest_files=["res://.godot/imported/quadro.jpg-0c69f5b191fc49316ddc504d79d8753d.ctex"]
+dest_files=["res://.godot/imported/quadro.jpg-0c69f5b191fc49316ddc504d79d8753d.bptc.ctex", "res://.godot/imported/quadro.jpg-0c69f5b191fc49316ddc504d79d8753d.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

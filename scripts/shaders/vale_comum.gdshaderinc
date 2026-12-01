@@ -14,6 +14,7 @@ global uniform float troca_fator;
 global uniform float estilo_novo;
 // Onde o robô pisa (xyz) e quanto ele amassa o capim (w: 1 no chão, 0 no alto). EfeitosMato atualiza.
 global uniform vec4 robo_capim;
+global uniform vec4 cao_capim;  // o cachorrinho amigo abre o capim também, mais estreito (doc §176)
 global uniform vec4 palha;  // manchas de palha no capim: centro (x, z), raio e força (a planície do ferro-velho)
 
 vec2 presenca(vec4 dado, vec3 origem, vec3 cam) {

@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://cs7g2nwbgc2oq"
-path="res://.godot/imported/casa_c_casa_c.png-cadb4d9ef476c7b87109f7d8698c3449.ctex"
+path.bptc="res://.godot/imported/casa_c_casa_c.png-cadb4d9ef476c7b87109f7d8698c3449.bptc.ctex"
+path.astc="res://.godot/imported/casa_c_casa_c.png-cadb4d9ef476c7b87109f7d8698c3449.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "281442c73369252030e38c019b7aa36d"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vale/vilarejo/casa_c_casa_c.png"
-dest_files=["res://.godot/imported/casa_c_casa_c.png-cadb4d9ef476c7b87109f7d8698c3449.ctex"]
+dest_files=["res://.godot/imported/casa_c_casa_c.png-cadb4d9ef476c7b87109f7d8698c3449.bptc.ctex", "res://.godot/imported/casa_c_casa_c.png-cadb4d9ef476c7b87109f7d8698c3449.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

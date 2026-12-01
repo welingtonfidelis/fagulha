@@ -3,27 +3,29 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://s0ykjxte0g3l"
-path="res://.godot/imported/casca_torta.jpg-c3cfcacfbef55c9fb83808608cf7dc3d.ctex"
+path.bptc="res://.godot/imported/casca_torta.jpg-c3cfcacfbef55c9fb83808608cf7dc3d.bptc.ctex"
+path.astc="res://.godot/imported/casca_torta.jpg-c3cfcacfbef55c9fb83808608cf7dc3d.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 
 [deps]
 
 source_file="res://assets/vale/q/casca_torta.jpg"
-dest_files=["res://.godot/imported/casca_torta.jpg-c3cfcacfbef55c9fb83808608cf7dc3d.ctex"]
+dest_files=["res://.godot/imported/casca_torta.jpg-c3cfcacfbef55c9fb83808608cf7dc3d.bptc.ctex", "res://.godot/imported/casca_torta.jpg-c3cfcacfbef55c9fb83808608cf7dc3d.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
 compress/hdr_compression=1
 compress/normal_map=0
 compress/channel_pack=0
-mipmaps/generate=false
+mipmaps/generate=true
 mipmaps/limit=-1
 roughness/mode=0
 roughness/src_normal=""

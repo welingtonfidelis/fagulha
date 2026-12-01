@@ -44,6 +44,16 @@ void vertex() {
 		VERTEX.xz += fora_l.xz * abre * alt * 0.34;
 		VERTEX.y *= 1.0 - 0.6 * abre * alt;
 	}
+	// o cachorrinho também: andando com as patas no chão ele some no capim alto (doc §176)
+	vec3 dc = raiz - cao_capim.xyz;
+	float longe_c = length(dc.xz);
+	float abre_c = (1.0 - smoothstep(0.2, 0.75, longe_c)) * (1.0 - smoothstep(0.3, 1.2, abs(dc.y))) * cao_capim.w;
+	if (abre_c > 0.001) {
+		vec2 fora = longe_c > 0.01 ? dc.xz / longe_c : vec2(1.0, 0.0);
+		vec3 fora_l = (inv * vec4(fora.x, 0.0, fora.y, 0.0)).xyz;
+		VERTEX.xz += fora_l.xz * abre_c * alt * 0.26;
+		VERTEX.y *= 1.0 - 0.65 * abre_c * alt;
+	}
 	// e baixa em volta da câmera, quando ela está rente ao chão: as folhas do primeiro plano tapavam o robô,
 	// os bichos e a mira (relatório do jogador tester, 2026-11-19)
 	vec3 dcam = raiz - MAIN_CAM_INV_VIEW_MATRIX[3].xyz;

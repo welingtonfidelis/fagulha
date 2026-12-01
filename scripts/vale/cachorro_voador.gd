@@ -28,6 +28,11 @@ const LONGE := 70.0  # o amigo mais longe que isso aparece do lado do robô
 const LATE_RAIO := 26.0
 const LATE_DE_NOVO := 60.0  # segundos até latir de novo para a mesma coisa
 const RAIZ := 0.208  # a altura da raiz em pé (0,26 m x a escala 0,8 do modelo)
+# correndo junto do robô ele galopa (2026-12-01, doc §176): aos pulinhos do trote, na corrida, ele parecia uma bola
+# quicando (4 pulos de 30 cm por segundo, sem tocar o chão). Entre estas velocidades o trote vira galope.
+const GALOPE_DE := 4.5  # m/s
+const GALOPE_ATE := 6.5
+const GALOPE_ALTO := 0.16  # m: o salto de cada passada, só na metade do ciclo (na outra, as patas no chão)
 ## As poses, em graus no Godot ({junta: Vector3}, "_y": a altura da raiz). Vindas do desenho (cachorro.py).
 const PE := {}
 const SENTADO := {"_y": 0.188, "c_raiz": Vector3(-32, 0, 0), "c_cabeca": Vector3(26, 0, -14), "c_pataTE": Vector3(-58, 0, 0),
@@ -65,7 +70,7 @@ var _cena: Node3D
 var _j := {}
 var _chamas: Array[MeshInstance3D] = []
 var _brasas: Array[MeshInstance3D] = []  # o brilho das solas: só no ar (deitado, parecia farol)
-var _pulo := 0.0  # a altura do pulinho de agora (andando no capim alto ele vai aos pulos)
+var _pulo := 0.0  # a altura do salto de agora (só no galope)
 var _lingua: Node3D
 var _olhos: Array[Node3D] = []
 var _icone: Sprite3D
@@ -76,6 +81,8 @@ var _vel := Vector3.ZERO
 var _yaw := 0.0
 var _no_ar := false
 var _fase := 0.0
+var _galope := 0.0  # a fase do galope (uma passada por volta)
+var _gal := 0.0  # quanto do trote já virou galope (0 a 1)
 var _t := 0.0
 var _feliz := 0.0
 var _parado := 0.0  # há quanto tempo ele não anda
@@ -616,15 +623,23 @@ func _pose_agora(hv: float) -> Dictionary:
 		p = _mix(PE, PE, 0.0)
 		var amp := clampf(hv / 3.0, 0.35, 1.0) * 32.0
 		var s := sin(_fase)
-		_soma(p, "c_pataFE", Vector3(s * amp, 0, 0))
-		_soma(p, "c_pataTD", Vector3(s * amp, 0, 0))
-		_soma(p, "c_pataFD", Vector3(-s * amp, 0, 0))
-		_soma(p, "c_pataTE", Vector3(-s * amp, 0, 0))
-		_soma(p, "c_orelhaE", Vector3(8.0 + sin(_fase * 2.0) * 9.0, 0, 0))
-		_soma(p, "c_orelhaD", Vector3(8.0 + sin(_fase * 2.0 + 0.4) * 9.0, 0, 0))
-		_soma(p, "c_raiz", Vector3(clampf(hv * 0.6, 0.0, 5.0), 0, 0))
-		p["_y"] = RAIZ + absf(sin(_fase)) * 0.018 * clampf(hv / 3.0, 0.3, 1.0)
-		abana = 0.8
+		var g := _gal
+		# trote: as patas em diagonal. Galope: as da frente quase juntas e as de trás quase juntas, em oposição;
+		# no alto do salto esticadas (as da frente para a frente, que é o negativo, e as de trás para trás),
+		# no chão recolhidas debaixo do corpo
+		_soma(p, "c_pataFE", Vector3(lerpf(s * amp, -sin(_galope) * 48.0, g), 0, 0))
+		_soma(p, "c_pataFD", Vector3(lerpf(-s * amp, -sin(_galope - 0.35) * 48.0, g), 0, 0))
+		_soma(p, "c_pataTE", Vector3(lerpf(-s * amp, sin(_galope - 0.5) * 44.0, g), 0, 0))
+		_soma(p, "c_pataTD", Vector3(lerpf(s * amp, sin(_galope - 0.85) * 44.0, g), 0, 0))
+		# as orelhas batem no trote e vão para trás no galope
+		_soma(p, "c_orelhaE", Vector3(lerpf(8.0 + sin(_fase * 2.0) * 9.0, 38.0 + sin(_galope) * 12.0, g), 0, 0))
+		_soma(p, "c_orelhaD", Vector3(lerpf(8.0 + sin(_fase * 2.0 + 0.4) * 9.0, 38.0 + sin(_galope + 0.3) * 12.0, g), 0, 0))
+		# o corpo balança como cavalinho: o nariz sobe no impulso e desce na chegada; a cabeça compensa
+		_soma(p, "c_raiz", Vector3(clampf(hv * 0.6, 0.0, 5.0) - cos(_galope) * 8.0 * g, 0, 0))
+		_soma(p, "c_cabeca", Vector3(cos(_galope) * 5.0 * g, 0, 0))
+		_soma(p, "c_rabo", Vector3(-28.0 * g, 0, 0))
+		p["_y"] = lerpf(RAIZ + absf(sin(_fase)) * 0.018 * clampf(hv / 3.0, 0.3, 1.0), RAIZ - 0.012, g)
+		abana = lerpf(0.8, 0.25, g)
 	elif modo == "brinca" and _olhar.is_finite():
 		p = _mix(BRINCA, BRINCA, 0.0)
 		abana = 1.0
@@ -655,6 +670,7 @@ func _aplicar(delta: float, ja := false) -> void:
 	if hv > 0.25 and not _no_ar:
 		_parado = 0.0
 		_fase += delta * (7.0 + hv * 2.4)
+		_galope += delta * (17.0 + hv * 0.6)  # 3,4 passadas por segundo a 7,5 m/s
 	elif hv < 0.25:
 		_parado += delta
 	# para onde olha: para onde vai; parado, para o que interessa (o robô, o que achou)
@@ -668,11 +684,18 @@ func _aplicar(delta: float, ja := false) -> void:
 	elif amigo and modo != "dorme":
 		quer = atan2(_frente.x, _frente.z)
 	_yaw = lerp_angle(_yaw, quer, 1.0 if ja else 1.0 - exp(-7.0 * delta))
-	# andando no chão ele vai aos pulinhos (o capim do vale é mais alto que ele)
+	# andando ele trota com as patas no chão (só o corpo sobe e desce um pouco a cada passo, no `_y` da pose);
+	# correndo, galopa: um salto comprido e baixo por passada, e na outra metade as patas no chão. (Antes ele
+	# andava aos pulinhos de até 38 cm, para aparecer acima do capim; o usuário achou que ficava saltando,
+	# 2026-12-01.)
 	var pula := not _no_ar and hv > 1.2 and modo != "foge"
-	var alto_pulo := 0.38 * clampf(hv / 4.0, 0.45, 1.0) * absf(sin(_fase * 0.5)) if pula else 0.0
-	_pulo = lerpf(_pulo, alto_pulo, 1.0 if ja else 1.0 - exp(-18.0 * delta))
+	var quer_gal := smoothstep(GALOPE_DE, GALOPE_ATE, hv) if pula and modo != "feliz" else 0.0
+	_gal = lerpf(_gal, quer_gal, 1.0 if ja else 1.0 - exp(-5.0 * delta))
+	var salto := GALOPE_ALTO * pow(maxf(0.0, sin(_galope)), 1.3) if pula else 0.0
+	_pulo = lerpf(_pulo, salto * _gal, 1.0 if ja else 1.0 - exp(-(18.0 + 30.0 * _gal) * delta))
 	global_position = _pos + Vector3(0, _pulo, 0)
+	# o capim abre em volta dele, como em volta do robô (vale_capim.gdshader)
+	RenderingServer.global_shader_parameter_set("cao_capim", Vector4(_pos.x, _pos.y, _pos.z, 0.0 if _no_ar else 1.0))
 	_cena.rotation.y = _yaw
 	var p := _pose_agora(hv)
 	var k := 1.0 if ja else 1.0 - exp(-12.0 * delta)

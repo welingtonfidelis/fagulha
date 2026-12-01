@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://e3dojnrgwjcv"
-path="res://.godot/imported/energia_energia.png-c0edc0bef9c38177b827efd0dee4cd91.ctex"
+path.bptc="res://.godot/imported/energia_energia.png-c0edc0bef9c38177b827efd0dee4cd91.bptc.ctex"
+path.astc="res://.godot/imported/energia_energia.png-c0edc0bef9c38177b827efd0dee4cd91.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "e12c3f6520fa91e743c4fb0cba28528a"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vale/vilarejo/energia_energia.png"
-dest_files=["res://.godot/imported/energia_energia.png-c0edc0bef9c38177b827efd0dee4cd91.ctex"]
+dest_files=["res://.godot/imported/energia_energia.png-c0edc0bef9c38177b827efd0dee4cd91.bptc.ctex", "res://.godot/imported/energia_energia.png-c0edc0bef9c38177b827efd0dee4cd91.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

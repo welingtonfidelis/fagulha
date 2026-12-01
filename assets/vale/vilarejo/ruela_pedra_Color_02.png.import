@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://caxn3bungg8d4"
-path="res://.godot/imported/ruela_pedra_Color_02.png-8ab31ffb8e4774e22c98ed76dfdf0d18.ctex"
+path.bptc="res://.godot/imported/ruela_pedra_Color_02.png-8ab31ffb8e4774e22c98ed76dfdf0d18.bptc.ctex"
+path.astc="res://.godot/imported/ruela_pedra_Color_02.png-8ab31ffb8e4774e22c98ed76dfdf0d18.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "6b8565ba83bdbed9c9a260f93d049a56"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vale/vilarejo/ruela_pedra_Color_02.png"
-dest_files=["res://.godot/imported/ruela_pedra_Color_02.png-8ab31ffb8e4774e22c98ed76dfdf0d18.ctex"]
+dest_files=["res://.godot/imported/ruela_pedra_Color_02.png-8ab31ffb8e4774e22c98ed76dfdf0d18.bptc.ctex", "res://.godot/imported/ruela_pedra_Color_02.png-8ab31ffb8e4774e22c98ed76dfdf0d18.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

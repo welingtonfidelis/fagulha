@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://tv6aky38gcs7"
-path="res://.godot/imported/entulho_entulho.png-05ccb848eb3f9989585489fc1e718102.ctex"
+path.bptc="res://.godot/imported/entulho_entulho.png-05ccb848eb3f9989585489fc1e718102.bptc.ctex"
+path.astc="res://.godot/imported/entulho_entulho.png-05ccb848eb3f9989585489fc1e718102.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "564f08ae065c0769fab96707f91a09f4"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vale/vilarejo/entulho_entulho.png"
-dest_files=["res://.godot/imported/entulho_entulho.png-05ccb848eb3f9989585489fc1e718102.ctex"]
+dest_files=["res://.godot/imported/entulho_entulho.png-05ccb848eb3f9989585489fc1e718102.bptc.ctex", "res://.godot/imported/entulho_entulho.png-05ccb848eb3f9989585489fc1e718102.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0

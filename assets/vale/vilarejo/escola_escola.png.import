@@ -3,9 +3,11 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://dg01khtn53a5h"
-path="res://.godot/imported/escola_escola.png-9f0933d0cb9d6767a3271ffc1acb798c.ctex"
+path.bptc="res://.godot/imported/escola_escola.png-9f0933d0cb9d6767a3271ffc1acb798c.bptc.ctex"
+path.astc="res://.godot/imported/escola_escola.png-9f0933d0cb9d6767a3271ffc1acb798c.astc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc", "etc2_astc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "c7c6cb49b7da800da72a5c372be98d00"
@@ -14,12 +16,12 @@ generator_parameters={
 [deps]
 
 source_file="res://assets/vale/vilarejo/escola_escola.png"
-dest_files=["res://.godot/imported/escola_escola.png-9f0933d0cb9d6767a3271ffc1acb798c.ctex"]
+dest_files=["res://.godot/imported/escola_escola.png-9f0933d0cb9d6767a3271ffc1acb798c.bptc.ctex", "res://.godot/imported/escola_escola.png-9f0933d0cb9d6767a3271ffc1acb798c.astc.ctex"]
 
 [params]
 
-compress/mode=0
-compress/high_quality=false
+compress/mode=2
+compress/high_quality=true
 compress/lossy_quality=0.7
 compress/uastc_level=0
 compress/rdo_quality_loss=0.0
