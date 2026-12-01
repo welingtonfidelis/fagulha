@@ -5924,3 +5924,14 @@ O usuário achou que o cachorro amigo andava saltando com o robô correndo. Ele 
 - O LEIA-ME agora explica a tela cheia e o aviso de versão inteira.
 - `tools/publicar_atualizacao.py` confere antes pelo git se uma base pode receber pacote (o `project.godot` e o `atualizacao.gd`). Antes, ele baixava a base inteira do GitHub (uns 450 MB) só para descobrir que não servia.
 - Release: https://github.com/welingtonfidelis/fagulha/releases/tag/v1.3.0.
+
+## 177. O mergulhador senta na areia da beira (2026-12-01)
+
+O usuário achou o mergulhador estranho na água: parecia enfiado na terra perto da borda. Ele ficava assim desde a §144. Sentava no raso, com a água a uns 40 cm e de frente para a base. Só que a rampa da lagoa sobe para o lado da base, então as pernas e o corpo entravam na areia e só a cabeça ficava de fora, colada no barranco.
+
+![Antes e depois: de lado, de frente e chegando da base](visual/mergulhador_na_beira.jpg)
+
+- **Agora** (`AmigoRobo._achar_agua`): ele senta na areia já seca, uns 5 cm acima da água, na prainha do lado da base (`Clareira.CLAROS`), de frente para a lagoa. As pernas descem a rampa e os pés de pato balançam na água. Ele fica apoiado nas mãos para trás (pose `beira`). Quem chega da base vê o robô inteiro, de costas, e no aceno ele vira a cabeça, como os outros sentados.
+- O nado em roda, a entrada na água e a festa continuam iguais.
+- **Fotos:** `tools/fotos_mergulhador.gd` mostra ele de lado, de frente, de trás, chegando da base, de longe e nadando. No log sai a altura do chão e da água na linha em que ele está virado.
+- **Testes:** a mudança fez falhar o ponto do tiro na água do `--teste-vale`. Nesse ponto o robô fica na margem do lado da base e atira na lagoa, e o mergulhador agora senta bem na frente da mira. Com colega na mira, o tiro não sai (§170). O teste passou a esconder os colegas só durante esse tiro, e o resultado diz quantos tiros ficaram presos por colega na mira.

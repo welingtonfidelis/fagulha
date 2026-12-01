@@ -387,9 +387,9 @@ func _ponto_rega(i: int) -> Array:
 	return [_no_chao(v - fora * 0.95), fora]
 
 
-## A água mais perto da base (o mergulhador mora ali): o ponto no raso onde ele senta, com a água na cintura
-## e de frente para a base (vê quem chega; na margem o capim o escondia), e uma volta de nado onde a água é
-## funda o bastante.
+## A água mais perto da base (o mergulhador mora ali): o ponto na areia seca da beira do lado da base onde ele
+## senta, de frente para a água com os pés de pato dentro (a prainha sem capim, Clareira.CLAROS, deixa ver ele
+## de lá), e uma volta de nado onde a água é funda o bastante.
 func _achar_agua() -> void:
 	var b := BaseVale.t_base.origin
 	var w_pt := Vector3.INF
@@ -422,13 +422,15 @@ func _achar_agua() -> void:
 		p += para_base * 0.25
 		if mapa.agua(p.x, p.z) < mapa.altura(p.x, p.z) + 0.02:
 			break
-	# da margem para dentro, até a água dar uns 35 cm
-	var raso := p
-	for i in 40:
-		raso -= para_base * 0.1
-		if mapa.agua(raso.x, raso.z) - mapa.altura(raso.x, raso.z) >= 0.35:
+	# da linha da água um pouco para fora, onde a areia já está seca: ele senta ali de frente para a água, com
+	# as pernas descendo a rampa e os pés de pato dentro (sentado no raso de frente para a base, a rampa subia
+	# na frente dele e as pernas e o corpo ficavam enfiados na areia, só a cabeça de fora)
+	var seco := p
+	for i in 20:
+		if mapa.altura(seco.x, seco.z) >= nivel_agua + 0.05:
 			break
-	lugares["beira"] = [Vector3(raso.x, mapa.altura(raso.x, raso.z), raso.z), para_base]
+		seco += para_base * 0.05
+	lugares["beira"] = [Vector3(seco.x, mapa.altura(seco.x, seco.z), seco.z), -para_base]
 	lugares["entrada"] = [Vector3(w_pt.x, nivel_agua - AFUNDA, w_pt.z), -para_base]
 	# a volta de nado: em roda, onde der fundo em todos os pontos (na lagoa, do lado dele)
 	var centro := w_pt + para_base * 3.0 if na_lagoa else w_pt - para_base * 2.6
@@ -1125,17 +1127,18 @@ func _aplicar() -> void:
 			_g("ombroE", -10, 0, 32)
 			_g("ombroD", -10, 0, -32)
 		"beira":
-			# sentado no raso, a água na cintura, batendo os pés de pato devagar
+			# sentado na areia seca da beira, de frente para a água: as pernas descem a rampa e os pés de pato
+			# balançam dentro d'água, devagar; apoiado nas mãos para trás
 			if raiz:
-				raiz.position.y = _raiz_y - 0.36
-			_g("quadrilE", -66 + sin(t * 2.1) * 10.0)
-			_g("quadrilD", -66 + sin(t * 2.1 + PI) * 10.0)
-			_g("joelhoE", 24)
-			_g("joelhoD", 24)
-			_g("tronco", -8)
-			_g("cabeca", -4 + sin(t * 0.4) * 4.0, sin(t * 0.19) * 24.0)
-			_g("ombroE", 32, 0, 12)
-			_g("ombroD", 32, 0, -12)
+				raiz.position.y = _raiz_y - 0.28
+			_g("quadrilE", -64 + sin(t * 1.6) * 9.0, 0, 5)
+			_g("quadrilD", -64 + sin(t * 1.6 + PI) * 9.0, 0, -5)
+			_g("joelhoE", 22 + sin(t * 1.6 + 0.6) * 8.0)
+			_g("joelhoD", 22 + sin(t * 1.6 + PI + 0.6) * 8.0)
+			_g("tronco", -6)
+			_g("cabeca", 10 + sin(t * 0.4) * 4.0, sin(t * 0.19) * 24.0)
+			_g("ombroE", 34, 0, 12)
+			_g("ombroD", 34, 0, -12)
 		"nadando":
 			_pose_nado(t)
 		"fogo":

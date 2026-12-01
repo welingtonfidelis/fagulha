@@ -3448,7 +3448,15 @@ func _ponto_47() -> void:
 	var sp := il.spawn
 	var em_terra := not TiroAgua.cruzamento(il, sp + Vector3(0, 5.0, 0), sp + Vector3(2.0, -0.5, 0)).is_finite()
 	var de_dentro := not TiroAgua.cruzamento(il, fundo + Vector3(0, 0.3, 0), fundo + Vector3(1.0, 0.1, 0)).is_finite()
-	# a pistola mirando a lagoa: o tiro para na lâmina, conta um acerto na água e toca o respingo
+	# a pistola mirando a lagoa: o tiro para na lâmina, conta um acerto na água e toca o respingo. Os colegas
+	# saem da vista enquanto isso: o mergulhador (achado num ponto anterior) senta na beira da lagoa do lado da
+	# base (§177), bem na frente da mira, e com colega na mira o tiro não sai
+	var escondidos: Array[Node3D] = []
+	for n in get_tree().get_nodes_in_group("amigos"):
+		if (n as Node3D).visible:
+			(n as Node3D).visible = false
+			escondidos.append(n as Node3D)
+	var poupados0: int = m.tiro.poupados
 	Arsenal.modo = "pistola"
 	a.visual.vestir_melhorias()
 	a.teleportar(margem + Vector3(0, 0.3, 0), Armadura.Estado.CHAO)
@@ -3468,6 +3476,9 @@ func _ponto_47() -> void:
 	await _mirar_em(lago, 30)
 	Input.action_release("mirar")
 	m.tiro.disparou.disconnect(anota)
+	var poupados: int = m.tiro.poupados - poupados0
+	for n in escondidos:
+		n.visible = true
 	var parou := not fins.is_empty() and il.agua((fins[0] as Vector3).x, (fins[0] as Vector3).z) != -INF \
 		and absf((fins[0] as Vector3).y - il.agua((fins[0] as Vector3).x, (fins[0] as Vector3).z)) < 0.1
 	var sons := 0
@@ -3491,8 +3502,8 @@ func _ponto_47() -> void:
 			break
 	var afundou := estourou and int(TiroAgua.contagem.get("cupula", 0)) > cupulas0 and int(TiroAgua.contagem.get("entrada", 0)) > entradas0
 	_ok(lago.is_finite() and margem.is_finite() and na_lamina and em_terra and de_dentro and parou and respingou and afundou,
-		"a entrada na água acha a lâmina (%s), em terra seca e de dentro d'água não (%s, %s); a pistola na lagoa para na lâmina (%s) e respinga com som (%s); a granada entra, afunda e estoura embaixo (%s)"
-			% [na_lamina, em_terra, de_dentro, parou, respingou, afundou])
+		"a entrada na água acha a lâmina (%s), em terra seca e de dentro d'água não (%s, %s); a pistola na lagoa para na lâmina (%s, %d tiros presos por colega na mira) e respinga com som (%s); a granada entra, afunda e estoura embaixo (%s)"
+			% [na_lamina, em_terra, de_dentro, parou, poupados, respingou, afundou])
 	_soltar_tudo()
 	Arsenal.granadas = granadas0
 	a.recomecar()
