@@ -94,6 +94,7 @@ var _botao_qualidade: BotaoTablet
 var _botao_sens: BotaoTablet
 var _botao_eixo: BotaoTablet
 var _botao_vibra: BotaoTablet
+var _botao_tela: BotaoTablet
 var _botao_atualizar: BotaoTablet
 var _voltar_ajustes: BotaoTablet
 var _ajuste_sel := "qualidade"
@@ -254,7 +255,7 @@ func _montar_inicio() -> void:
 	_botao_comandos = _botao(_inicio, "Comandos", "controle e teclado", _abrir_comandos, "comandos")
 	if not na_simulacao:
 		_botao_mundo = _botao(_inicio, "Simulação", "treinar os comandos de novo", _trocar_mundo.bind(true), "simulacao")
-	_botao_ajustes = _botao(_inicio, "Ajustes", "qualidade, câmera, vibração", _abrir_ajustes, "ajustes")
+	_botao_ajustes = _botao(_inicio, "Ajustes", "qualidade, câmera, tela", _abrir_ajustes, "ajustes")
 	_botao_sair = _botao(_inicio, "Sair do jogo", "guarda o progresso", _sair, "sair")
 
 
@@ -295,17 +296,19 @@ func _montar_ajustes() -> void:
 	var L := Tablet.ESQ
 	var x0 := L.position.x + 16
 	var w := L.size.x - 32
-	var y := L.position.y + 112.0
+	var y := L.position.y + 106.0
 	_botao_qualidade = _linha_ajuste("qualidade", "Qualidade do desenho", "imagem", Tablet.AZUL, Rect2(x0, y, w, 118))
-	y += 128
+	y += 124
 	_botao_sens = _linha_ajuste("sensibilidade", "Sensibilidade da câmera", "cam_sens", VERDE_AGUA, Rect2(x0, y, w, 118))
-	y += 128
+	y += 124
 	_botao_eixo = _linha_ajuste("inverter_y", "Olhar para cima e para baixo", "setas_v", Tablet.LILAS, Rect2(x0, y, w, 118))
-	y += 128
-	_botao_vibra = _linha_ajuste("vibra", "Vibração do controle", "vibra", Color(0.85, 0.6, 0.2), Rect2(x0, y, w, 74))
-	y += 84
-	_botao_atualizar = _linha_ajuste("atualizar", "Procurar atualizações", "atualizar", COR_ATUALIZAR, Rect2(x0, y, w, 74))
-	y += 84
+	y += 124
+	_botao_vibra = _linha_ajuste("vibra", "Vibração do controle", "vibra", Color(0.85, 0.6, 0.2), Rect2(x0, y, w, 70))
+	y += 78
+	_botao_tela = _linha_ajuste("tela_cheia", "Tela cheia", "tela", Color(0.3, 0.55, 0.75), Rect2(x0, y, w, 70))
+	y += 78
+	_botao_atualizar = _linha_ajuste("atualizar", "Procurar atualizações", "atualizar", COR_ATUALIZAR, Rect2(x0, y, w, 70))
+	y += 78
 	_voltar_ajustes = _botao(_pagina_ajustes, "Voltar", "", _fechar_ajustes, "voltar")
 	_voltar_ajustes.position = Vector2(x0, y)
 	_voltar_ajustes.size = Vector2(w, 64)
@@ -730,7 +733,7 @@ func _pintar_ajuste(b: Control, r: Rect2, foco: bool, sobre: bool, chave: String
 			b.draw_colored_polygon(PackedVector2Array([Vector2(r.size.x - 34, 84), Vector2(r.size.x - 46, 76), Vector2(r.size.x - 46, 92)]), Color(Tablet.TINTA, 0.5))
 		"inverter_y":
 			_segmentos(b, Rect2(18, 64, r.size.x - 36, 40), ["normal", "invertido"], 1 if bool(Guardado.ajuste("inverter_y")) else 0)
-		"vibra", "atualizar":
+		"vibra", "atualizar", "tela_cheia":
 			var ligada := bool(Guardado.ajuste(chave))
 			var p := Vector2(r.size.x - 82, 20)
 			Tablet.caixa(b, Rect2(p, Vector2(64, 34)), Color(0.3, 0.62, 0.38) if ligada else Color(Tablet.TINTA, 0.2), 17)
@@ -751,7 +754,7 @@ func _p_ajustes(c: Control, L: Rect2, R: Rect2) -> void:
 	Tablet.status(c, L, R, "Ajustes", COR["ajustes"])
 	_cabecalho(c, L, "Ajustes")
 	var nomes := {"qualidade": "Qualidade do desenho", "sensibilidade": "Sensibilidade da câmera", "inverter_y": "Olhar para cima e para baixo",
-		"vibra": "Vibração do controle", "atualizar": "Atualizações", "voltar": "Ajustes"}
+		"vibra": "Vibração do controle", "tela_cheia": "Tela cheia", "atualizar": "Atualizações", "voltar": "Ajustes"}
 	var sel := _ajuste_sel
 	Tablet.texto(c, Vector2(R.position.x + 24, R.position.y + 90), nomes.get(sel, "Ajustes"), 26, Tablet.TINTA, true)
 	var quadro := Rect2(R.position.x + 16, R.position.y + 112, R.size.x - 32, 170)
@@ -801,6 +804,23 @@ func _p_ajustes(c: Control, L: Rect2, R: Rect2) -> void:
 					c.draw_arc(cen, 62 + k * 12, -0.5, 0.5, 10, Color(0.85, 0.6, 0.2, 0.8 - k * 0.2), 3.0, true)
 					c.draw_arc(cen, 62 + k * 12, PI - 0.5, PI + 0.5, 10, Color(0.85, 0.6, 0.2, 0.8 - k * 0.2), 3.0, true)
 			texto = "O controle treme nos golpes, no pouso e nos tiros."
+		"tela_cheia":
+			# a tela inteira ou uma janela no meio da tela do computador
+			var cheia := bool(Guardado.ajuste("tela_cheia"))
+			for i in 2:
+				var pr := Rect2(quadro.position.x + i * (quadro.size.x * 0.5 + 4), quadro.position.y, quadro.size.x * 0.5 - 4, quadro.size.y)
+				var e_sel := (i == 0) == cheia
+				Tablet.caixa(c, pr, Color(Tablet.TINTA, 0.06), 14, Tablet.LARANJA if e_sel else Color(0, 0, 0, 0), 4 if e_sel else 0)
+				var mon := Rect2(pr.position + Vector2(18, 22), Vector2(pr.size.x - 36, (pr.size.x - 36) * 0.6))
+				Tablet.caixa(c, mon, Color(0.16, 0.2, 0.26), 6)
+				var vista := mon.grow(-5) if i == 0 else Rect2(mon.position + mon.size * Vector2(0.2, 0.22), mon.size * Vector2(0.6, 0.58))
+				_vistinha(c, vista)
+				if i == 1:
+					c.draw_rect(Rect2(vista.position - Vector2(0, 7), Vector2(vista.size.x, 7)), Color(0.85, 0.87, 0.9))
+				c.draw_rect(Rect2(mon.get_center().x - 5, mon.end.y, 10, 10), Color(0.16, 0.2, 0.26))
+				c.draw_rect(Rect2(mon.get_center().x - 22, mon.end.y + 10, 44, 5), Color(0.16, 0.2, 0.26))
+				Tablet.texto(c, Vector2(pr.position.x, pr.end.y + 26), "tela cheia" if i == 0 else "janela", 16, Tablet.TINTA if e_sel else Color(Tablet.TINTA, 0.55), e_sel, HORIZONTAL_ALIGNMENT_CENTER, pr.size.x)
+			texto = "Ligada, o jogo ocupa a tela toda. Desligada, ele abre numa janela, com o resto do computador à vista. Muda na hora e fica guardado para a próxima vez."
 		"atualizar":
 			# a versão que está rodando e o que a atualização está fazendo (doc §171)
 			Tablet.caixa(c, quadro, Color(Tablet.TINTA, 0.06), 16)
@@ -825,13 +845,21 @@ func _p_ajustes(c: Control, L: Rect2, R: Rect2) -> void:
 			else:
 				texto = "Ligado, o jogo pergunta ao GitHub se saiu versão nova e baixa só o que mudou. Ela entra na próxima vez que o jogo abrir. Desligado, o jogo não usa a internet."
 	Tablet.paragrafo(c, Vector2(R.position.x + 24, R.position.y + 352), texto, R.size.x - 48, 18, Tablet.TINTA, 4)
-	if sel in ["qualidade", "sensibilidade", "inverter_y", "vibra", "atualizar"]:
+	if sel in ["qualidade", "sensibilidade", "inverter_y", "vibra", "tela_cheia", "atualizar"]:
 		var dica := Rect2(R.position.x + 16, R.position.y + 470, R.size.x - 32, 70)
 		Tablet.caixa(c, dica, Color(Tablet.TINTA, 0.06), 16)
 		Tablet.botao(c, "esq", dica.position + Vector2(34, 35), 28)
 		Tablet.botao(c, "dir", dica.position + Vector2(70, 35), 28)
 		Tablet.texto(c, dica.position + Vector2(98, 42), "mudam o valor", 17, Tablet.TINTA, true)
-	Tablet.rodape(c, R, [["x", "mudar" if sel in ["qualidade", "sensibilidade", "inverter_y", "vibra", "atualizar"] else "escolher"], ["o", "voltar"]])
+	Tablet.rodape(c, R, [["x", "mudar" if sel in ["qualidade", "sensibilidade", "inverter_y", "vibra", "tela_cheia", "atualizar"] else "escolher"], ["o", "voltar"]])
+
+
+## O vale em miniatura dentro do monitor do ajuste da tela: céu, sol, morro e chão.
+func _vistinha(c: CanvasItem, r: Rect2) -> void:
+	c.draw_rect(r, Color(0.55, 0.75, 0.9))
+	c.draw_circle(r.position + r.size * Vector2(0.75, 0.3), r.size.y * 0.12, Color(1.0, 0.86, 0.5))
+	c.draw_colored_polygon(PackedVector2Array([r.position + r.size * Vector2(0, 0.7), r.position + r.size * Vector2(0.35, 0.42), r.position + r.size * Vector2(0.7, 0.66), r.position + r.size * Vector2(1, 0.55), r.end, r.position + Vector2(0, r.size.y)]), Color(0.35, 0.55, 0.38))
+	c.draw_rect(Rect2(r.position + r.size * Vector2(0, 0.82), r.size * Vector2(1, 0.18)), Color(0.28, 0.45, 0.3))
 
 
 ## Uma paisagenzinha para comparar a qualidade: mais árvores, capim e sombra a cada degrau.
@@ -1179,6 +1207,7 @@ func _escrever_ajustes() -> void:
 		[_botao_sens, "%d de 5" % (sens + 1), "quanto a câmera gira com o analógico direito e o mouse"],
 		[_botao_eixo, "invertido" if bool(Guardado.ajuste("inverter_y")) else "normal", "invertido: empurrar o analógico para a frente olha para baixo"],
 		[_botao_vibra, "ligada" if bool(Guardado.ajuste("vibra")) else "desligada", "o controle treme nos golpes, no pouso e nos tiros"],
+		[_botao_tela, "ligada" if bool(Guardado.ajuste("tela_cheia")) else "desligada", "desligada: o jogo abre numa janela"],
 		[_botao_atualizar, "ligado" if bool(Guardado.ajuste("atualizar")) else "desligado", "pergunta ao GitHub se saiu versão nova"],
 	]
 	for v: Array in valores:

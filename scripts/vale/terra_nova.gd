@@ -74,6 +74,7 @@ func carregar() -> bool:
 	var pc: Array = j["pico"]
 	pico = Vector3(pc[0], pc[1], pc[2])
 	for r: Dictionary in j["rios"]:
+		Respiro.agora()
 		var c := Vale.Curso.new()
 		var pts := PackedVector2Array()
 		for p: Array in r["pts"]:
@@ -89,11 +90,14 @@ func carregar() -> bool:
 		for q: Array in r["quedas"]:
 			quedas.append([Vector3(q[0], q[2], q[1]), Vector3(q[0], q[3], q[1]), rios.size() - 1])
 	for l: Dictionary in j["lagos"]:
+		Respiro.agora()
 		lagos.append([Vector2(l["x"], l["z"]), float(l["raio"]), float(l["nivel"])])
 	_mapear_lagos()
 	for f: Dictionary in j.get("fontes", []):
+		Respiro.agora()
 		fontes.append([Vector2(f["x"], f["z"]), float(f["raio"]), float(f["nivel"]), float(f["forca"])])
 	for q: Dictionary in j.get("respiros", []):
+		Respiro.agora()
 		respiros.append(Vector2(q["x"], q["z"]))
 	return true
 
@@ -240,10 +244,12 @@ func _chao(v: Vale) -> void:
 	_mat_chao.set_shader_parameter("tamanho", Vector2i(NX, NZ))
 	var grades: Array = []
 	for nv: Array in NIVEIS:
+		Respiro.agora()
 		grades.append(_grade(nv[0]))
 	var nbx := int((NX - 1) / CELULAS)
 	var nbz := int((NZ - 1) / CELULAS)
 	for bz in nbz:
+		Respiro.agora()
 		for bx in nbx:
 			var x0 := X0 + bx * BLOCO
 			var z0 := Z0 + bz * BLOCO
@@ -285,26 +291,33 @@ func _grade(k: int) -> ArrayMesh:
 	var uv2s := PackedVector2Array()
 	var idx := PackedInt32Array()
 	for j in lado:
+		Respiro.agora()
 		for i in lado:
 			verts.append(Vector3(i * k * PASSO, 0.0, j * k * PASSO))
 			nrms.append(Vector3.UP)
 			uv2s.append(Vector2(0, k))
 	for j in n:
+		Respiro.agora()
 		for i in n:
 			var a := j * lado + i
 			idx.append_array(PackedInt32Array([a, a + 1, a + lado + 1, a, a + lado + 1, a + lado]))
 	# a borda, em volta, e a saia embaixo dela (as duas faces, para não depender do sentido)
 	var borda := PackedInt32Array()
 	for i in lado:
+		Respiro.agora()
 		borda.append(i)
 	for j in range(1, lado):
+		Respiro.agora()
 		borda.append(j * lado + n)
 	for i in range(n - 1, -1, -1):
+		Respiro.agora()
 		borda.append(n * lado + i)
 	for j in range(n - 1, 0, -1):
+		Respiro.agora()
 		borda.append(j * lado)
 	borda.append(0)
 	for t in borda.size() - 1:
+		Respiro.agora()
 		var a: int = borda[t]
 		var b: int = borda[t + 1]
 		var sa := verts.size()
@@ -339,6 +352,7 @@ func _colisao() -> void:
 	add_child(corpo)
 	var lado := TELHA + 1
 	for tz in ceili((NZ - 1) / float(TELHA)):
+		Respiro.agora()
 		for tx in ceili((NX - 1) / float(TELHA)):
 			var dados := PackedFloat32Array()
 			dados.resize(lado * lado)
@@ -375,6 +389,7 @@ func _colisao() -> void:
 ## Os rios de degelo (fitas que descem em degraus: cada degrau vira uma cortina d'água) e os lagos, verde-água.
 func _aguas(v: Vale) -> void:
 	for k in rios.size():
+		Respiro.agora()
 		var c: Vale.Curso = rios[k]
 		var f := faixas[k]
 		var mat := _mat_degelo(v, 71 + k, 0.55)
@@ -406,9 +421,11 @@ func _aguas(v: Vale) -> void:
 			de = maxf(sv_b - 3.0, 0.0)
 		_fita(c, f, de, c.total(), mat, 0.0, teto)
 	for k in lagos.size():
+		Respiro.agora()
 		_espelho_lago(v, k)
 	# atravessar uma queda d'água esfria o motor, como na cachoeira do vale
 	for q: Array in cortinas_feitas:
+		Respiro.agora()
 		var topo: Vector3 = q[0]
 		var pe: Vector3 = q[1]
 		v.cortinas.append([topo, pe, 7.0])
@@ -424,6 +441,7 @@ func _aguas(v: Vale) -> void:
 func _mapear_lagos() -> void:
 	_lago_mapa.clear()
 	for l: Array in lagos:
+		Respiro.agora()
 		var c: Vector2 = l[0]
 		var nivel := float(l[2])
 		var alcance := float(l[1]) + LAGO_SOBRA
@@ -541,11 +559,13 @@ func _leito_firme(c: Vale.Curso, sv: float, topo: float, meia: float) -> bool:
 	var dir := (c.ponto(sv + 1.0) - c.ponto(sv - 1.0)).normalized()
 	var lado := Vector2(-dir.y, dir.x)
 	for s: float in [-0.6, 0.0, 0.6]:
+		Respiro.agora()
 		var q := p + lado * meia * s
 		if altura(q.x, q.y) < topo - 4.6:
 			return false
 	# e as margens, onde a fita termina, seguram a água
 	for s: float in [-1.15, 1.15]:
+		Respiro.agora()
 		var q := p + lado * meia * s
 		if altura(q.x, q.y) < topo - 0.05:
 			return false
@@ -621,6 +641,7 @@ func _cortina(v: Vale, c: Vale.Curso, k: int, sv: float, topo: float, pe: float,
 	var ys := PackedFloat32Array()
 	var x_ant := 0.0
 	for j in linhas + 1:
+		Respiro.agora()
 		var t := float(j) / linhas
 		var y := topo - 0.05 - (queda + 0.3) * t
 		# a água faz a curva na beira (até 0,6 m) e desce rente à rocha do meio do vão; as beiradas podem entrar
@@ -639,6 +660,7 @@ func _cortina(v: Vale, c: Vale.Curso, k: int, sv: float, topo: float, pe: float,
 	# coladas na rocha até as beiradas (doc §165)
 	var pts := PackedVector3Array()
 	for j in linhas + 1:
+		Respiro.agora()
 		var pp := p0 + dir * (xs[j] - 0.3)
 		pts.append(Vector3(pp.x, ys[j], pp.y))
 	var raiz := Node3D.new()
@@ -732,6 +754,7 @@ func plantar(v: Vale) -> void:
 		var passo := 10.5
 		var z := Z0 + 20.0
 		while z < _z1 - 20.0:
+			Respiro.agora()
 			var x := X0 + 20.0
 			while x < _x1 - 20.0:
 				var px := x + rng.randf_range(-4.2, 4.2)
@@ -783,12 +806,14 @@ func plantar(v: Vale) -> void:
 	arvores = fila.size()
 	var primeiro := v.arv_pos.size()
 	for item: Array in fila:
+		Respiro.agora()
 		var xf: Transform3D = item[1]
 		v.arv_pos.append(xf.origin)
 		v.arv_escala.append(xf.basis.get_scale().x * 0.8)
 		v.arv_tipo.append(0 if String(item[0]).contains("pinheiro") else 1)
 		v.arv_nome.append(item[0])
 	for i in range(primeiro, v.arv_pos.size()):
+		Respiro.agora()
 		var cel := Vector2i(floori(v.arv_pos[i].x / Clareira.CELULA_ARVORE), floori(v.arv_pos[i].z / Clareira.CELULA_ARVORE))
 		var l: PackedInt32Array = v._grade_arv.get(cel, PackedInt32Array())
 		l.append(i)
@@ -796,17 +821,21 @@ func plantar(v: Vale) -> void:
 	v.arvores_fora += fila.size()
 	var grupos := {}
 	for item: Array in fila:
+		Respiro.agora()
 		var xf: Transform3D = item[1]
 		var chave := "%s|%d|%d" % [item[0], floori(xf.origin.x / 100.0), floori(xf.origin.z / 100.0)]
 		if not grupos.has(chave):
 			grupos[chave] = []
 		(grupos[chave] as Array).append(xf)
 	for chave: String in grupos:
+		Respiro.agora()
 		var xfs: Array = grupos[chave]
 		v._multi(chave.split("|")[0], xfs, v._centro(xfs), 0.0, Clareira.TROCA_ARVORE, true)
 	for g: Array in v._por_bloco(fila, 200.0, true):
+		Respiro.agora()
 		v._multi(g[0], g[1], v._centro(g[1]), Clareira.TROCA_ARVORE, Clareira.TROCA_VULTO, false)
 	for g2: Array in v._por_bloco(fila, 400.0, true, true):
+		Respiro.agora()
 		v._multi(g2[0], g2[1], v._centro(g2[1]), Clareira.TROCA_VULTO, Vale.VULTO_ATE, false)
 	print("terra nova: %d blocos de chão, %d telhas de colisão, %d árvores, %d rios, %d lagos, %d quedas" % [blocos, telhas, arvores, rios.size(), lagos.size(), quedas.size()])
 
@@ -821,6 +850,7 @@ func _fontes(v: Vale) -> void:
 		return
 	var fq := FontesQuentes.montar(self, v)
 	for k in fontes.size():
+		Respiro.agora()
 		var f: Array = fontes[k]
 		var c: Vector2 = f[0]
 		var vapor := VaporFonte.new()
@@ -837,6 +867,7 @@ func _fontes(v: Vale) -> void:
 			coluna.position = vapor.position
 			add_child(coluna)
 	for k in respiros.size():
+		Respiro.agora()
 		var p: Vector2 = respiros[k]
 		var vapor := VaporFonte.new()
 		vapor.raio = 1.2
@@ -901,6 +932,7 @@ func _praia(v: Vale) -> void:
 	var areia: Array[Vector3] = []
 	var z := -2720.0
 	while z < -1600.0:
+		Respiro.agora()
 		var x := -1000.0
 		while x < 260.0:
 			var px := x + rng.randf_range(-2.5, 2.5)
@@ -912,6 +944,7 @@ func _praia(v: Vale) -> void:
 			x += 6.0
 		z += 6.0
 	for i in range(areia.size() - 1, 0, -1):
+		Respiro.agora()
 		var j := rng.randi_range(0, i)
 		var tmp := areia[i]
 		areia[i] = areia[j]
@@ -920,12 +953,14 @@ func _praia(v: Vale) -> void:
 	Naufragio.montar(v, NAVIO, NAVIO_RUMO)
 	var fora_do_navio: Array[Vector3] = []
 	for p in areia:
+		Respiro.agora()
 		if Vector2(p.x, p.z).distance_to(NAVIO) > Naufragio.raio:
 			fora_do_navio.append(p)
 	areia = fora_do_navio
 	# as focas ficam perto da ponta, na areia baixa
 	var ponta: Array[Vector3] = []
 	for p in areia:
+		Respiro.agora()
 		if Vector2(p.x, p.z).distance_to(PONTA_A) < 450.0:
 			ponta.append(p)
 	_escolher(ponta, praia_focas, 0.3, 1.0, 130.0, 2)
@@ -939,6 +974,7 @@ func _praia(v: Vale) -> void:
 	add_child(corpo)
 	var feitos: Array[Vector3] = []
 	for p in areia:
+		Respiro.agora()
 		if troncos >= 44:
 			break
 		if p.y < 1.5 or p.y > 3.2 or _perto_de(p, feitos, 24.0) or _perto_de(p, praia_focas, 14.0):
@@ -947,6 +983,7 @@ func _praia(v: Vale) -> void:
 		_tronco(v, corpo, p, rng)
 	# as pedras na beira, ao lado de cada lugar das focas: umas no seco, outras com a água batendo
 	for f in praia_focas:
+		Respiro.agora()
 		var postas := 0
 		for k in 60:
 			if postas >= 6:

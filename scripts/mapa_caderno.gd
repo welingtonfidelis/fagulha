@@ -147,6 +147,7 @@ static func _pintar_terra(v: Vale, n: int) -> Image:
 	var doce := PackedByteArray()  # 1 onde há rio, lago ou poça acima do mar
 	doce.resize(n * n)
 	for j in n:
+		Respiro.agora()
 		var z := mundo.position.y + (j + 0.5) * passo
 		for i in n:
 			var x := mundo.position.x + (i + 0.5) * passo
@@ -157,6 +158,7 @@ static func _pintar_terra(v: Vale, n: int) -> Image:
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	var relevo := 0.035 * 12.5 / passo  # a força da sombra era medida em pixels de 12,5 m
 	for j in n:
+		Respiro.agora()
 		for i in n:
 			var h := hs[j * n + i]
 			var cor: Color
@@ -185,6 +187,7 @@ static func _pintar_terra(v: Vale, n: int) -> Image:
 	# as fontes quentes, para se acharem no mapa: o miolo azul e a beira laranja
 	if v.terra_nova:
 		for f: Array in v.terra_nova.fontes:
+			Respiro.agora()
 			var c: Vector2 = f[0]
 			var r: float = f[1]
 			var de := ((c - Vector2(r + 10.0, r + 10.0) - mundo.position) / passo).floor()

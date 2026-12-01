@@ -84,11 +84,13 @@ func gerar(_semente := 7) -> void:
 	else:
 		alturas.resize(C_N * C_N)
 		for iz in C_N:
+			Respiro.agora()
 			for ix in C_N:
 				alturas[iz * C_N + ix] = _alt(-C_META + ix, -C_META + iz)
 		normais.resize(C_N * C_N)
 		cores.resize(C_N * C_N)
 		for iz in C_N:
+			Respiro.agora()
 			for ix in C_N:
 				var i := iz * C_N + ix
 				var hl := alturas[i - 1] if ix > 0 else alturas[i]
@@ -123,6 +125,7 @@ func gerar(_semente := 7) -> void:
 	lago_centro = Vector2(LAGOA.x, LAGOA.y)
 	lago_nivel = NIVEL
 	for p in [Vector2(-20, 14), Vector2(14, 22), Vector2(-4, -44)]:
+		Respiro.agora()
 		cervos_em.append(Vector3(p.x, altura(p.x, p.y), p.y))
 	print("clareira gerada em %d ms, %d árvores" % [Time.get_ticks_msec() - t0, arv_pos.size()])
 
@@ -305,6 +308,7 @@ func _malha() -> void:
 	var bl := 64
 	var lado := bl + 1
 	for bz in (C_N - 1) / bl:
+		Respiro.agora()
 		for bx in (C_N - 1) / bl:
 			var verts := PackedVector3Array()
 			var nrms := PackedVector3Array()
@@ -400,14 +404,18 @@ func _modelos() -> void:
 		_malhas[nome] = lista
 	# modelos dos pacotes (tools/vale/pacotes.py): as árvores têm versão de longe
 	for nome: String in Q_ARVORES:
+		Respiro.agora()
 		_modelo_q(nome, nome, {})
 		_modelo_q(nome + "_longe", nome + "_longe", {})
 	for nome: String in Q_SOMBRA:
+		Respiro.agora()
 		_modelo_q(nome + "_sombra", nome + "_sombra", {})
 	for nome: String in Q_PLANTAS:
+		Respiro.agora()
 		_modelo_q(nome, nome, {})
 	# a mesma árvore com outra folhagem
 	for nome: String in Q_CORES:
+		Respiro.agora()
 		var v: Array = Q_CORES[nome]
 		_modelo_q(nome, v[0], {v[1]: v[2]})
 		_modelo_q(nome + "_longe", String(v[0]) + "_longe", {v[1]: v[2]})
@@ -523,23 +531,34 @@ func _juntar(no: Node, base: Transform3D, lista: Array) -> void:
 	if no is MeshInstance3D:
 		var mesh := (no as MeshInstance3D).mesh
 		for s in mesh.get_surface_count():
+			Respiro.agora()
 			var m := mesh.surface_get_material(s)
 			mesh.surface_set_material(s, material(m.resource_name if m else "rocha"))
 		lista.append([mesh, t])
 	for f in no.get_children():
+		Respiro.agora()
 		_juntar(f, t, lista)
 
 
 func _por(nome: String, xf: Transform3D, colisao := false) -> void:
+	# o desenho com as peças numa malha só (malha_unica); a colisão continua peça por peça
+	var unica := malha_unica(nome)
+	if unica != null:
+		var mu := MeshInstance3D.new()
+		mu.mesh = unica
+		mu.transform = xf
+		add_child(mu)
 	for par in _malhas[nome]:
-		var mi := MeshInstance3D.new()
-		mi.mesh = par[0]
-		mi.transform = xf * (par[1] as Transform3D)
-		add_child(mi)
+		var onde := xf * (par[1] as Transform3D)
+		if unica == null:
+			var mi := MeshInstance3D.new()
+			mi.mesh = par[0]
+			mi.transform = onde
+			add_child(mi)
 		if colisao:
 			var cs := CollisionShape3D.new()
 			cs.shape = (par[0] as Mesh).create_convex_shape()
-			cs.transform = mi.transform
+			cs.transform = onde
 			_corpo_pedras.add_child(cs)
 			Obstaculos.registrar_forma(cs.shape, cs.transform, altura(cs.transform.origin.x, cs.transform.origin.z))
 
@@ -639,6 +658,7 @@ func _arvores_e_pedras() -> void:
 	# a mata em volta: fecha o quadro nas colinas
 	var z := -C_META + 6.0
 	while z < C_META - 6.0:
+		Respiro.agora()
 		var x := -C_META + 6.0
 		while x < C_META - 6.0:
 			var px := x + rng.randf_range(-2.6, 2.6)
@@ -660,6 +680,7 @@ func _arvores_e_pedras() -> void:
 				_arvore(tipo_variado(tipo, sorte_do_lugar(px, pz)), px, pz, esc, giro)
 		z += 6.5
 	for i in arv_pos.size():
+		Respiro.agora()
 		var cel := Vector2i(floori(arv_pos[i].x / CELULA_ARVORE), floori(arv_pos[i].z / CELULA_ARVORE))
 		if not _grade_arv.has(cel):
 			_grade_arv[cel] = PackedInt32Array()
@@ -669,12 +690,14 @@ func _arvores_e_pedras() -> void:
 	# desenho: por tipo e por bloco de 80 m, completo perto e leve de longe
 	var grupos := {}
 	for item in _fila_arv:
+		Respiro.agora()
 		var xf: Transform3D = item[1]
 		var chave := "%s|%d|%d" % [item[0], floori(xf.origin.x / 80.0), floori(xf.origin.z / 80.0)]
 		if not grupos.has(chave):
 			grupos[chave] = []
 		(grupos[chave] as Array).append(xf)
 	for chave in grupos:
+		Respiro.agora()
 		var tipo: String = (chave as String).split("|")[0]
 		var xfs: Array = grupos[chave]
 		var centro := Vector3.ZERO
@@ -683,14 +706,17 @@ func _arvores_e_pedras() -> void:
 		centro /= xfs.size()
 		_multi(tipo, xfs, centro, 0.0, TROCA_ARVORE, true)
 	for chave in _por_bloco(_fila_arv, 400.0, true):
+		Respiro.agora()
 		var xfs2: Array = chave[1]
 		_multi(chave[0], xfs2, _centro(xfs2), TROCA_ARVORE, TROCA_VULTO, true)
 	for chave in _por_bloco(_fila_arv, 400.0, true, true):
+		Respiro.agora()
 		var xfs3: Array = chave[1]
 		_multi(chave[0], xfs3, _centro(xfs3), TROCA_VULTO, 0.0, false)
 	# arbustos na beira da mata
 	var arb: Array = []
 	for k in 260:
+		Respiro.agora()
 		var ang := rng.randf() * TAU
 		var r := rng.randf_range(56.0, 80.0)
 		var p := Vector2(cos(ang), sin(ang)) * r
@@ -732,6 +758,34 @@ func _centro(xfs: Array) -> Vector3:
 	return centro / maxf(1.0, xfs.size())
 
 
+var _unicas := {}  # modelo -> as peças dele numa malha só (null: fica uma malha por peça)
+
+
+## As peças de um modelo numa malha só, para o _multi pôr o modelo inteiro num MultiMesh (o tronco e a copa
+## eram dois). O desenho e o trabalho da placa são os mesmos, e cada nó a menos poupa uns 20 KB de memória do
+## motor; com dezenas de milhares de blocos de uma árvore só, era quase 1 GB (doc §174). As superfícies são
+## copiadas como estão, com os níveis de detalhe. Só junta quando nenhuma peça tem posição própria no modelo
+## (é o caso de todas as dos pacotes): assim o vento (que usa a altura do vértice) e a troca por distância
+## (que usa a origem da instância) ficam iguais.
+func malha_unica(nome: String) -> Mesh:
+	if not _unicas.has(nome):
+		var pecas: Array = _malhas[nome]
+		var junta := pecas.size() > 1
+		for par: Array in pecas:
+			if not (par[0] is ArrayMesh) or not (par[1] as Transform3D).is_equal_approx(Transform3D.IDENTITY):
+				junta = false
+		var unica: ArrayMesh = null
+		if junta:
+			var sups: Array = []
+			for par: Array in pecas:
+				Respiro.agora()
+				sups.append_array((par[0] as ArrayMesh).get("_surfaces"))
+			unica = ArrayMesh.new()
+			unica.set("_surfaces", sups)
+		_unicas[nome] = unica
+	return _unicas[nome]
+
+
 ## Um MultiMesh por malha do modelo. `de` e `ate` são distâncias por peça (0 desliga): o modelo aparece aos
 ## poucos até `de` e some aos poucos até `ate`, cada peça pela distância dela até a câmera (vale_comum:
 ## `presenca`). O bloco inteiro só deixa de ser desenhado quando nenhuma peça dele pode aparecer.
@@ -743,8 +797,11 @@ func _multi(nome: String, xfs: Array, centro: Vector3, de: float, ate: float, so
 			_multi(forma, xfs, centro, 0.0, 0.0, true)  # a forma da sombra vale para todas as distâncias
 	var raio := 0.0
 	for xf in xfs:
+		Respiro.agora()
 		raio = maxf(raio, (xf as Transform3D).origin.distance_to(centro))
-	for par in _malhas[nome]:
+	var unica := malha_unica(nome)
+	for par in ([[unica, Transform3D.IDENTITY]] if unica != null else _malhas[nome]):
+		Respiro.agora()
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.use_custom_data = de > 0.0 or ate > 0.0
@@ -827,6 +884,7 @@ func _capim() -> void:
 	var passo := 0.4 * TUFO_PASSO
 	var z := -118.0
 	while z < 118.0:
+		Respiro.agora()
 		var x := -118.0
 		while x < 118.0:
 			var px := x + rng.randf_range(-0.2, 0.2)
@@ -851,6 +909,7 @@ func _capim() -> void:
 		z += passo
 	var total := 0
 	for chave in blocos:
+		Respiro.agora()
 		var xfs: Array = blocos[chave]
 		total += xfs.size()
 		var centro := Vector3((chave.x + 0.5) * 32.0, 20.0, (chave.y + 0.5) * 32.0)

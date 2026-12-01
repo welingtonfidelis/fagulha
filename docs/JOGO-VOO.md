@@ -5810,3 +5810,68 @@ O usuário apontou que, na Fundição, não dava para entrar no vão das máquin
 **Estado:** testes OK em 2026-11-30 (vale 118, voo 94, simulação 28).
 
 **A versão 1.2.0** saiu em 2026-11-30, a pedido do usuário. Ela junta as §169 a §172. Vai com três pacotes: Linux (`.tar.gz`), Windows (`.zip`) e Mac (`.zip`, universal). Cada um leva o `LEIA-ME.txt`, que agora explica a atualização pelo jogo, e as licenças. Vai também o manifesto da atualização (`atualizacao.json` e `.sig`) assinado e sem pacotes, porque nenhuma build anterior tem o atualizador: quem tem a 1.2.0 vê "em dia". A 1.2.1 será a primeira a chegar por pacote. Release: https://github.com/welingtonfidelis/fagulha/releases/tag/v1.2.0.
+
+## 173. A abertura no Windows: "Não está respondendo" (2026-11-30)
+
+O usuário viu uma pessoa tentar abrir a 1.2.0 no Windows e o jogo fechar. O teste foi no laptop dele (i5-8265U, 8 GB, Intel UHD 620 com driver de 2020, Windows 11), por SSH. O jogo abria na tela do laptop por uma tarefa agendada, e um vigia anotava a cada segundo a memória e se o Windows dava a janela como respondendo (`Process.Responding`, que espera até 5 s).
+
+- **A causa:** a montagem do mundo passava vários segundos sem voltar ao laço do motor, e a janela ficava sem atender o sistema. Com a 1.2.0, o menu aparece com 1 min 59 s (na bateria). De 6 s a 115 s, mais da metade das amostras dão "sem responder". O Windows põe "(Não está respondendo)" no título e, se a pessoa clica, oferece "Fechar o programa": é o fechamento. Os passos mais longos no laptop eram a colisão dos paredões (12,9 s), a terra nova (11,3 s), a Fundição (9 s) e os modelos da clareira (8,5 s). No Mac (M4), a maior parada era de 4,6 s.
+- **O Respiro** (`scripts/respiro.gd`): durante a abertura, `Respiro.agora()` atende a janela quando já se passaram 250 ms desde a última vez. A janela atende o sistema, e tecla ou clique não chega a ninguém. (Era `DisplayServer.force_process_and_drop_events()`; trocado na §174, porque no Windows ele fazia o X da janela deixar o jogo rodando sem janela.) `Respiro.ligado` é ligado pelo main no começo do `_ready` e desligado antes de a tela de carregamento sair. No jogo, ele comeria comandos do jogador.
+  - Fica no laço mais de fora de cada função da montagem. São uns 330 lugares, postos por script a partir de uma lista de funções, e nunca nas que rodam durante o jogo.
+  - Fica também em cada `Tempos.marca`, depois de cada sistema que o main cria e na colisão do Faísca caído (`base_vale`, que roda no quadro seguinte à montagem).
+- **Sem 3D atrás da tela de carregamento:** durante a abertura o viewport fica com `disable_3d`, porque o mundo pela metade não aparece mesmo.
+- **A cena de entrada** (`scenes/inicio.tscn`, `scripts/inicio.gd`) é agora a cena principal do projeto. Ela mostra a tela de carregamento, compila os 151 scripts um a um atendendo a janela entre eles e depois abre o `main.tscn`. Carregar o `main.tscn` direto prendia a janela uns 5 s no laptop antes de qualquer coisa aparecer. Carregar o `main.tscn` numa thread falha, porque a Godot não compila esses scripts fora da thread principal.
+  - As baterias (`--headless`) também passam por ela. Sem janela, a Godot nunca avisa o fim do desenho (`frame_post_draw`): a bateria ficou parada na tela de carregamento até o limite de 15 min. Sem janela, `Carregando.mostrar` espera só um quadro (2026-12-01).
+- **Medir:** `tools/medir_carga.gd -- --teste-vale --carregando [--sem-cache] [--sondas]` dá o maior tempo sem atender a janela e, para cada parada acima de 0,3 s, onde ela começou e onde terminou. `--sondas` mostra quem pesa dentro de um quadro. Com `--tempos`, o jogo imprime quando a cena de entrada e o `main._ready` começam e a maior parada da compilação.
+- **Resultado:**
+  - No Mac, a maior parada caiu de 4,6 s para 0,55 s.
+  - No laptop, com a build nova e na primeira abertura (sem cache), a janela respondeu em todas as amostras. A cena de entrada aparece aos 2,4 s e os scripts ficam prontos aos 5 s, com no máximo 1,5 s sem atender. O menu aparece aos 75 s (na tomada).
+- **A tela de carregamento** (`scripts/carregando.gd`) dizia "FAÍSCA 2" e trazia uma silhueta que não era o nosso robô.
+  - O nome agora é "Fagulha", em letra grossa com sombra, com "Em Busca do Sossego" embaixo.
+  - O robô é o do jogo, com o corpo do começo, visto de lado e voando, na versão colorida que o usuário escolheu (`assets/ui/carga_robo.png`, 542×330). Ele foi renderizado por `tools/fotos_robo_carga.gd` com as chamas escondidas, e o fogo dos pés é desenhado por cima (`PES`), tremendo. O robô anda na ponta da linha do progresso, sobe, desce e inclina de leve.
+  - As fotos saem de `tools/fotos_carregando.gd -- <pasta>/`.
+- **A memória** (resolvida em parte na §174). O jogo chega a 3,7 GB. O laptop de 8 GB fica com 320 a 470 MB livres, e o Windows precisa aumentar o arquivo de paginação. Com um navegador aberto junto, pode faltar memória.
+- **Atualização:** o `project.godot` mudou (a cena principal), então a 1.2.0 não recebe a versão seguinte por pacote. `tools/publicar_atualizacao.py` recusa ("o project.godot mudou desde ela"), e quem tem a 1.2.0 vê o aviso de baixar o jogo inteiro.
+
+## 174. Memória e tela cheia (2026-11-30)
+
+**Onde vai a memória.** `tools/medir_memoria.gd -- --teste-vale [--tempos] [--saida arquivo]` abre o mundo e conta tudo depois da abertura:
+- os contadores da Godot e a memória do processo (`ps` e `footprint` no Mac);
+- as texturas dos materiais, as malhas, as instâncias e a colisão, por sistema;
+- os dados guardados nos scripts;
+- os nós por sistema e por tipo, e os MultiMesh soltos no mapa por modelo.
+
+Com `--tempos`, cada `Tempos.marca` mostra quanto a memória cresceu no passo. `Respiro.mem_limiar` avisa onde ela cresceu mais que isso, e os primeiros quadros depois da abertura também são medidos.
+
+- No Mac, antes: memória do motor 2.178 MB, placa 1.236 MB, `footprint` 4,5 GB. Sem desenho (`--headless`), o motor fica em 1,3 GB, então uns 860 MB do motor são do desenho.
+- **O culpado:** 50.860 MultiMeshInstance3D, quase todos com **uma árvore só**. As matas agrupam por tipo e por bloco (80 m na clareira, 100 m no vale e na terra nova). Há dezenas de tipos, então cada bloco fica com uma árvore de cada, e cada árvore vira 4 nós: tronco e copa, mais os dois da sombra. Cada nó custa uns 20 KB do motor (instância do desenho, MultiMesh, nó).
+- Os saltos que aparecem num passo (434 MB ao vestir o robô, 136 MB no primeiro acampamento) não são daquele passo. A primeira leitura de malha (`get_faces`, `surface_get_arrays`) obriga o desenho a processar tudo o que estava na fila, e a conta aparece ali.
+- **Blocos maiores não servem.** Com 240 a 500 m, a memória caiu 765 MB, mas o quadro ficou 15 a 20% mais lento: a placa processa as peças escondidas pelo sombreador (`presenca` as reduz a um ponto, mas os vértices passam). Ficou de fora.
+- **O que ficou: `Clareira.malha_unica`.** As peças de um modelo (tronco e copa) vão para uma malha só, com as superfícies copiadas como estão (`_surfaces`), com materiais e níveis de detalhe. O `_multi` e o `_por` põem o modelo inteiro num nó. Só junta quando nenhuma peça tem posição própria; as 148 peças dos pacotes não têm. Assim o vento (altura do vértice) e a troca por distância (origem da instância) ficam iguais.
+  - Resultado no Mac: memória do motor de 2.178 para 1.811 MB (−367 MB), nós de 76 mil para 57 mil.
+  - O FPS ficou igual nos nove pontos de `--vale-captura --perf`, com o desenho no processador um pouco mais leve. A abertura também levou o mesmo tempo.
+  - As fotos da mata de três pontos (`tools/fotos_tela.gd -- --teste-vale <pasta>/ --so-mata`) saem iguais; só o capim e os insetos se mexem.
+- **Ainda dá, com algum custo:**
+  - As texturas grandes estão importadas sem compressão: 16 de 2048×2048 na base e no vilarejo, 16 MB cada. Com compressão de placa, ficariam com 4 a 5 MB. Isso conta muito em placa integrada, que usa a memória do computador, mas muda um pouco a imagem e pede fotos.
+  - Os blocos maiores, se um dia o FPS sobrar.
+
+**Tela cheia** (`scripts/modo_tela.gd`, ajuste `tela_cheia`, padrão ligado):
+- O jogo abre em tela cheia já na tela de carregamento (a cena de entrada chama `ModoTela.aplicar`). Antes, só o Windows e o Linux iam para tela cheia, e só no fim da abertura.
+- Em janela, ela fica com 1600×900, ou menor se a tela for pequena (até 92% da área útil), no meio da tela, com a barra de título e as bordas na conta. Na primeira vez que o jogo abre a janela, ela é sempre arrumada: num laptop de 1366×768, o Windows abria a janela de 1600×900 cortada, com a barra de título para fora da tela. Depois disso, a janela que a pessoa redimensionou ou maximizou fica como está, até ela passar pela tela cheia de novo. `tools/teste_janela.gd` confere isso fora do jogo.
+- A linha "Tela cheia" fica nos Ajustes, entre a vibração e as atualizações, com o monitor cheio e o monitor com janela na tela da direita. Muda na hora e fica guardada.
+- A janela fica como abriu nos testes e nas fotos (qualquer argumento `--` que não seja `--tempos` ou `--sem-abertura`) e na Godot do Mac de desenvolvimento. O jogo exportado segue o ajuste em todo sistema.
+- As fotos da página saem do mesmo `tools/fotos_tela.gd`.
+
+**Teste no laptop com Windows** (i5-8265U, 8 GB, placa Intel UHD 620, tela 1366×768; 2026-11-30). O laptop estava carregado durante todo o teste: o qBittorrent da pessoa, o antivírus, a otimização de disco e só 0,4 a 1,5 GB de RAM livre. Por isso os tempos só valem comparados entre si.
+
+| Rodada | Build | Tela | Cache | Primeiro desenho | Memória privada (pico) |
+|---|---|---|---|---|---|
+| A | antes da §174 | cheia | vazio | 375 s | 3.732 MB |
+| B | §174 | cheia | vazio | 283 s | 3.488 MB |
+| C | §174 | janela | vazio | 220 s | 3.487 MB |
+| E | §174 com as correções | cheia | cheio | 47 s | 3.433 MB |
+
+- No Windows, a junção das peças tirou uns 245 MB do pico (−6,5%). A memória para 8 GB continua apertada: com pouca RAM livre, o Windows tira metade do jogo da memória, e cada quadro passa a esperar o disco.
+- As fotos de `CopyFromScreen` saíram cinza (77, 77, 77, o fundo padrão da Godot) ou velhas enquanto a tela do laptop estava apagada por falta de uso. Uma tarefa que mexe o mouse 1 pixel (`SendInput`) acendeu a tela, e as fotos passaram a mostrar o carregamento e o menu em tela cheia e em janela. O `IsHungAppWindow` respondeu "travada" o tempo todo, até com o jogo desenhando, então não serve de medida.
+- **Fechar no meio da abertura deixava o jogo rodando sem janela.** O `force_process_and_drop_events` da Godot, no Windows, entrega todas as mensagens ao tratamento padrão do sistema, inclusive o pedido de fechar (X ou Alt+F4). O Windows destruía a janela e o jogo seguia rodando, com um núcleo ocupado e 3,4 GB, até ser encerrado à força. Rodada F: o processo continuava vivo 4 min depois. Agora o `Respiro._atender` chama `DisplayServer.process_events()` com a entrada da janela desligada só naquele instante (`set_disable_input`). Assim o sistema é atendido, o pedido de fechar chega à Godot e nenhuma tecla ou clique chega ao jogo. Rodada G: fechando aos 39 s, o jogo saiu em 9 s. Fechando no menu, sai em 5 s com o cache cheio (37 s na rodada B, com a máquina paginando).
+- `tools/medir_saida.gd -- --carregando [--no-mundo] [--segundos N]` pede para fechar no meio do carregamento ou com o mundo pronto e lista os nós com mais filhos. No Mac, o jogo sai em cerca de 1 s nos dois casos. O `Mapa` tem 33.670 filhos diretos.

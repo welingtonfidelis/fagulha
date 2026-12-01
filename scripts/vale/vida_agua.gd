@@ -91,6 +91,7 @@ func _plantar() -> void:
 	var passo := 7.0
 	var z := MUNDO_DE + 6.0
 	while z < MUNDO_ATE - 6.0:
+		Respiro.agora()
 		var x := MUNDO_DE + 6.0
 		while x < MUNDO_ATE - 6.0:
 			var px := x + rng.randf_range(-3.0, 3.0)
@@ -148,6 +149,7 @@ func _plantar() -> void:
 			plantas += 1
 		z += passo
 	for chave: String in por_tipo:
+		Respiro.agora()
 		var par: Array = por_tipo[chave]
 		var xfs: Array = par[1]
 		mapa._multi(par[0], xfs, mapa._centro(xfs), 0.0, 130.0, false)
@@ -164,6 +166,7 @@ func _sortear() -> void:
 	# os lagos da terra nova: um cardume no meio e, nos grandes, mais um de cada lado
 	if mapa.terra_nova:
 		for l: Array in mapa.terra_nova.lagos:
+			Respiro.agora()
 			var c: Vector2 = l[0]
 			fixos.append(c)
 			if float(l[1]) > 100.0:
@@ -171,10 +174,12 @@ func _sortear() -> void:
 				fixos.append(c - Vector2(float(l[1]) * 0.5, 0.0))
 	var feitos: Array[Vector2] = []
 	for f: Vector2 in fixos:
+		Respiro.agora()
 		if _agua_boa(f.x, f.y, 2.5) > -INF:
 			feitos.append(f)
 	var tentativas := 0
 	while feitos.size() < CARDUMES and tentativas < CARDUMES * 300:
+		Respiro.agora()
 		tentativas += 1
 		var p := Vector2(rng.randf_range(MUNDO_DE + 40.0, MUNDO_ATE - 40.0), rng.randf_range(MUNDO_DE + 40.0, MUNDO_ATE - 40.0))
 		if _agua_boa(p.x, p.y, 2.5) == -INF or mapa.altura(p.x, p.y) < FUNDO_CARDUMES:
@@ -190,6 +195,7 @@ func _sortear() -> void:
 	var grandes := MAR_GRANDES.keys()
 	var doces := DOCE.keys()
 	for i in feitos.size():
+		Respiro.agora()
 		var p2 := feitos[i]
 		var nivel := mapa.agua(p2.x, p2.y)
 		var fundo := mapa.altura(p2.x, p2.y)

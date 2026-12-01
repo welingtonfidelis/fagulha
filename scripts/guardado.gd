@@ -1,7 +1,7 @@
 class_name Guardado
 extends RefCounted
 ## O que o jogo guarda entre uma partida e outra, num arquivo só (user://fagulha.json): os ajustes
-## (qualidade, sensibilidade, eixo, vibração) e o progresso (lugares já visitados, hora do dia, peças e
+## (qualidade, sensibilidade, eixo, vibração, tela cheia) e o progresso (lugares já visitados, hora do dia, peças e
 ## melhorias). Nos testes e nas fotos (`ativo` falso) nada é lido nem gravado, para o resultado não
 ## depender da última partida.
 ## O jogo se chamava "Faísca 2" até 2026-11-21. A pasta do save vem do nome do jogo, então o nome novo começa
@@ -10,7 +10,7 @@ extends RefCounted
 
 const ARQUIVO := "user://fagulha.json"
 const PADRAO := {
-	"ajustes": {"qualidade": 1, "sensibilidade": 2, "inverter_y": false, "vibra": true, "atualizar": true},
+	"ajustes": {"qualidade": 1, "sensibilidade": 2, "inverter_y": false, "vibra": true, "atualizar": true, "tela_cheia": true},
 	"progresso": {"lugares": [], "hora": 9.5, "pecas": [], "melhorias": [], "energia_base": 100.0, "escaneados": [], "arsenal": {}, "memorias": [], "lembrancas": [], "simulacao_vista": false, "dicas": [], "farol_aceso": false, "posicao": [], "robo_antigo": false, "robo_mergulhador": false, "robo_foguista": false, "robo_marujo": false, "robo_jardineiro": false, "robo_sanfoneiro": false, "cachorro": {}, "mural": [], "robo_em_uso": 0, "acoes": {}, "achados": {}, "prologo_visto": false, "despertar_visto": false, "rotas": {}, "rastro": "", "acampamentos": [], "acampamentos_horas": {}, "procurados": [], "pedidos": {}, "radio": false, "horta": {}, "album": {}, "raposa": {}, "recordes": [], "corpo": {}, "corpo_vistos": {}},
 }
 

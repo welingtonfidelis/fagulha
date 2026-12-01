@@ -57,12 +57,15 @@ static func montar(v: Vale) -> void:
 	triangulos = 0
 	var blocos: Array[PackedVector3Array] = []
 	for k in 6:
+		Respiro.agora()
 		blocos.append(Ruinas._cubo_talhado(211 + k * 7, 2 + k % 3))
 	var tambores: Array[PackedVector3Array] = []
 	for k in 3:
+		Respiro.agora()
 		tambores.append(Ruinas._tambor(31 + k * 3))
 	var pecas := 0
 	for sitio: Array in [["Represa", REPRESA], ["Farol", FAROL]]:
+		Respiro.agora()
 		var c: Vector2 = sitio[1]
 		var o := Ruinas.Obra.new()
 		o.v = v
@@ -106,6 +109,7 @@ static func _represa(o: Ruinas.Obra) -> void:
 	var bordas: Array = []  # [yc, fim do lado de dz menor, começo do lado de dz maior]
 	var topo_dz := {}  # dz dos blocos da última fiada (o passadiço só vai em cima deles)
 	while y < REPRESA_TOPO - 0.1:
+		Respiro.agora()
 		var yc := y + fiada * 0.5
 		var b_menor := -INF
 		var b_maior := INF
@@ -141,6 +145,7 @@ static func _represa(o: Ruinas.Obra) -> void:
 	# o passadiço no alto, com o corrimão de ferro, só por cima da parede que sobrou (antes umas lajes ficavam
 	# soltas sobre o vão do rombo)
 	for i in range(-n_lado, n_lado + 1):
+		Respiro.agora()
 		var dz := i * passo
 		if absf(dz) > REPRESA_MEIA or not topo_dz.has(i):
 			continue
@@ -154,6 +159,7 @@ static func _represa(o: Ruinas.Obra) -> void:
 				o.bloco(Vector3(x + lado, REPRESA_TOPO + 0.8, dz), Vector3(0.14, 0.9, 0.14), Basis(Vector3.UP, tang), "ferrugem", false)
 	# escoras do lado de baixo (leste): contrafortes inclinados de concreto
 	for dz: float in [-24.0, -12.0, 15.0, 26.0]:
+		Respiro.agora()
 		var x := represa_x(dz) - REPRESA.x
 		var chao := v._fora(REPRESA.x + x + 7.0, REPRESA.y + dz)
 		var topo := REPRESA_TOPO - 6.0
@@ -165,6 +171,7 @@ static func _represa(o: Ruinas.Obra) -> void:
 	if not bordas.is_empty():
 		var ult: Array = bordas[-1]
 		for lado_r: float in [-1.0, 1.0]:
+			Respiro.agora()
 			var beira: float = ult[1] if lado_r < 0.0 else ult[2]
 			if absf(beira) > REPRESA_MEIA:
 				continue
@@ -186,6 +193,7 @@ static func _represa(o: Ruinas.Obra) -> void:
 					Basis(Vector3.UP, tang) * Basis(Vector3.RIGHT, inclina + o.j(0.15)), "ferrugem", false)
 	# ferragem torta saindo da face partida da parede, nas beiras do rombo (metade fica dentro do bloco)
 	for borda: Array in bordas:
+		Respiro.agora()
 		for lado_r: float in [-1.0, 1.0]:
 			var beira: float = borda[1] if lado_r < 0.0 else borda[2]
 			if absf(beira) > REPRESA_MEIA or o.rng.randf() < 0.35:
@@ -197,6 +205,7 @@ static func _represa(o: Ruinas.Obra) -> void:
 				Vector3(0.1, 0.1, comp), Basis.from_euler(Vector3(o.j(0.35), o.j(0.3), o.j(0.25))), "ferrugem", false)
 	# pedaços da parede caídos no leito, ao pé do rombo
 	for k in 9:
+		Respiro.agora()
 		var p := Vector2(represa_x(ROMBO) - REPRESA.x + 6.0 + o.rng.randf() * 16.0, ROMBO + o.j(9.0))
 		var tam := Vector3(o.rng.randf_range(1.6, 4.2), o.rng.randf_range(1.2, 2.6), o.rng.randf_range(1.6, 3.8))
 		o.bloco(Vector3(p.x, v._fora(REPRESA.x + p.x, REPRESA.y + p.y) + tam.y * 0.25, p.y), tam,
@@ -205,6 +214,7 @@ static func _represa(o: Ruinas.Obra) -> void:
 	var vao_de := -INF if bordas.is_empty() else float(bordas[-1][1]) - 1.0
 	var vao_ate := INF if bordas.is_empty() else float(bordas[-1][2]) + 1.0
 	for k in 16:
+		Respiro.agora()
 		var dz := o.j(REPRESA_MEIA - 2.0)
 		if absf(dz - ROMBO) < 9.0 or (dz > vao_de and dz < vao_ate):
 			continue
@@ -221,6 +231,7 @@ static func _agua_da_represa(v: Vale) -> void:
 	var passo := 4.0
 	var dz := -REPRESA_MEIA
 	while dz < REPRESA_MEIA:
+		Respiro.agora()
 		var a := Vector3(x0, 0, REPRESA.y + dz)
 		var b := Vector3(represa_x(dz) - 0.6, 0, REPRESA.y + dz)
 		var c := Vector3(represa_x(dz + passo) - 0.6, 0, REPRESA.y + dz + passo)
@@ -245,6 +256,7 @@ static func _agua_da_represa(v: Vale) -> void:
 	var pts := PackedVector3Array()
 	var linhas := 18
 	for k in linhas + 1:
+		Respiro.agora()
 		var t := float(k) / linhas
 		pts.append(Vector3(lerpf(topo.x, pe.x, pow(t, 0.55)) - 0.4, lerpf(topo.y, pe.y, t * t * 0.4 + t * 0.6), topo.z))
 	var lado3 := Vector3(0, 0, 1)
@@ -272,6 +284,7 @@ static func _farol(o: Ruinas.Obra) -> void:
 	var fiadas := int(FAROL_ALTURA / fiada)
 	var por_volta := 16
 	for jf in fiadas:
+		Respiro.agora()
 		var alto := float(jf) / fiadas
 		var raio := lerpf(FAROL_PE, FAROL_ALTO, alto)
 		var arco := TAU * raio / por_volta
@@ -293,6 +306,7 @@ static func _farol(o: Ruinas.Obra) -> void:
 	# o balcão: uma laje redonda que sobra para fora, e o corrimão de ferro com falhas
 	var laje := pe + eixo * Vector3(0, topo_y, 0)
 	for i in 16:
+		Respiro.agora()
 		var phi := i * TAU / 16.0
 		if absf(angle_difference(phi, -PI * 0.25)) < 0.5:
 			continue  # o pedaço do lado do mar caiu
@@ -304,16 +318,19 @@ static func _farol(o: Ruinas.Obra) -> void:
 			o.bloco(cp + eixo * Vector3(0, 0.65, 0), Vector3(2.6, 0.1, 0.1), eixo * Basis(Vector3.UP, PI * 0.5 - phi), "ferrugem", false)
 	# o piso da lanterna, por dentro do balcão (com um buraco no meio: a escada caiu)
 	for i in 8:
+		Respiro.agora()
 		var phi := i * TAU / 8.0 + 0.2
 		o.bloco(pe + eixo * Vector3(cos(phi) * 2.9, topo_y + 0.25, sin(phi) * 2.9), Vector3(2.5, 0.5, 2.8), eixo * Basis(Vector3.UP, PI * 0.5 - phi), "casco")
 	# a gaiola da lanterna: oito montantes de ferro, dois aros e o chapéu de chapa, torto
 	for i in 8:
+		Respiro.agora()
 		var phi := i * TAU / 8.0
 		if i == 7:
 			continue  # um montante faltando
 		o.bloco(pe + eixo * Vector3(cos(phi) * 3.5, topo_y + 3.4, sin(phi) * 3.5), Vector3(0.26, 6.0, 0.26), eixo * Basis(Vector3.UP, -phi), "ferrugem", false)
 		o.bloco(pe + eixo * Vector3(cos(phi + 0.39) * 3.3, topo_y + 6.3, sin(phi + 0.39) * 3.3), Vector3(0.18, 0.18, 2.8), eixo * Basis(Vector3.UP, -phi - 0.39), "ferrugem", false)
 	for i in 8:
+		Respiro.agora()
 		var phi := i * TAU / 8.0 + 0.39
 		var c := pe + eixo * Vector3(cos(phi) * 1.9, topo_y + 7.4, sin(phi) * 1.9)
 		o.bloco(c, Vector3(2.9, 0.12, 4.0), eixo * Basis(Vector3.UP, PI * 0.5 - phi) * Basis(Vector3.RIGHT, 0.5), "ferrugem")
@@ -328,11 +345,13 @@ static func _farol(o: Ruinas.Obra) -> void:
 	# cacos e pedras caídas em volta do pé, mais do lado para onde ela pende
 	o.entulho(Vector2(6.0, -6.0), Vector2(18.0, 18.0), 26, 0.9, 3.0)
 	for k in 12:
+		Respiro.agora()
 		var a := o.rng.randf() * TAU
 		var r := o.rng.randf_range(8.5, 12.0)
 		o.arbusto(Vector3(cos(a) * r, v._fora(FAROL.x + cos(a) * r, FAROL.y + sin(a) * r), sin(a) * r), o.rng.randf_range(0.8, 1.4))
 	# mato subindo pela parede do lado da terra: touceiras presas à pedra, mais ralas para cima
 	for k in 34:
+		Respiro.agora()
 		var alto_m := pow(o.rng.randf(), 1.7)
 		var phi_m := PI * 0.75 + o.j(1.5)
 		var raio_m := lerpf(FAROL_PE, FAROL_ALTO, alto_m * 0.6) + 0.5
@@ -354,6 +373,7 @@ static func _gigantes(v: Vale) -> void:
 	rng.seed = 5150
 	var k := 0
 	for g: Array in DORMINDO:
+		Respiro.agora()
 		var c := GIGANTES + Vector2(g[0], g[1])
 		var alt: float = g[3]
 		var deitado: bool = g[4] == "deitado"
@@ -491,6 +511,7 @@ static func _pedras_do_cabo(v: Vale) -> void:
 	corpo.collision_mask = 0
 	v.add_child(corpo)
 	while postas < 230 and tentativas < 4000:
+		Respiro.agora()
 		tentativas += 1
 		var p := Vector2(rng.randf_range(820.0, 1420.0), rng.randf_range(-1420.0, -880.0))
 		# só no cabo: a nordeste da linha que vai de (820, -1180) a (1180, -880)
@@ -523,6 +544,7 @@ static func _pedras_do_cabo(v: Vale) -> void:
 		postas += 1
 	# desenhadas em lote, um por tipo, e só até 900 m (soltas, uma a uma, pesavam na vista do cume)
 	for nome_t: String in por_tipo:
+		Respiro.agora()
 		var xfs: Array = por_tipo[nome_t]
 		v._multi(nome_t, xfs, v._centro(xfs), 0.0, 900.0, true)
 	pedras_cabo = postas

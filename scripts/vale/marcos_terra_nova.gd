@@ -131,6 +131,7 @@ static func _igreja(v: Vale) -> void:
 	var baixo := INF
 	var alto := -INF
 	for lz in range(-11, 8, 2):
+		Respiro.agora()
 		for lx: float in [-3.8, 0.0, 3.8]:
 			var w := Vector3(IGREJA.x, 0, IGREJA.y) + giro * Vector3(lx, 0, lz)
 			var hh := v.altura(w.x, w.z)
@@ -149,12 +150,14 @@ static func _igreja(v: Vale) -> void:
 	# o telhado de duas águas, com beiral
 	var caida := atan2(3.0, 4.0)
 	for lado: float in [-1.0, 1.0]:
+		Respiro.agora()
 		var meio := Vector3(lado * 2.0, 7.5, 0) + Basis(Vector3.BACK, -lado * caida) * Vector3(0, 0.14, 0)
 		o.bloco(meio, Vector3(5.2, 0.26, 13.8), Basis(Vector3.BACK, -lado * caida), "telha")
 	_casca(o, PackedVector3Array([Vector3(-4.0, 6.0, -6.9), Vector3(4.0, 6.0, -6.9), Vector3(0, 9.3, -6.9),
 			Vector3(-4.0, 6.0, 6.9), Vector3(4.0, 6.0, 6.9), Vector3(0, 9.3, 6.9)]))
 	# as janelas estreitas dos lados e o vão do fundo
 	for lado: float in [-1.0, 1.0]:
+		Respiro.agora()
 		for z: float in [-3.0, 0.6, 4.2]:
 			o.bloco(Vector3(lado * 3.52, 3.3, z), Vector3(0.1, 2.1, 0.9), Basis.IDENTITY, "junta", false)
 	o.bloco(Vector3(0, 7.2, 6.52), Vector3(0.9, 1.1, 0.1), Basis.IDENTITY, "junta", false)
@@ -164,6 +167,7 @@ static func _igreja(v: Vale) -> void:
 	o.bloco(Vector3(0, 1.6, tz - 2.12), Vector3(1.8, 3.2, 0.1), Basis.IDENTITY, "junta", false)
 	o.bloco(Vector3(0, 9.0, tz - 2.12), Vector3(0.7, 1.4, 0.1), Basis.IDENTITY, "junta", false)
 	for y: float in [15.6, 20.1]:
+		Respiro.agora()
 		o.bloco(Vector3(0, y, tz), Vector3(4.6, 0.36, 4.6), Basis.IDENTITY, "cal", false)
 	o.bloco(Vector3(0, 17.7, tz), Vector3(2.0, 2.6, 4.3), Basis.IDENTITY, "junta", false)
 	o.bloco(Vector3(0, 17.7, tz), Vector3(4.3, 2.6, 2.0), Basis.IDENTITY, "junta", false)
@@ -174,6 +178,7 @@ static func _igreja(v: Vale) -> void:
 	o.bloco(Vector3(0, 28.5, tz), Vector3(1.5, 0.14, 0.14), Basis.IDENTITY, "ferrugem", false)
 	# umas telhas que caíram, no chão da frente
 	for k in 5:
+		Respiro.agora()
 		var lx := -2.6 + k * 1.3 + o.j(0.4)
 		var lz := 7.8 + o.j(1.2)
 		o.bloco(Vector3(lx, o.chao(lx, lz) + 0.08, lz), Vector3(0.9, 0.12, 0.5), Basis(Vector3.UP, o.j(1.2)), "telha", false)
@@ -190,6 +195,7 @@ static func _cume(v: Vale) -> void:
 	var pico := Vector3(0, -INF, 0)
 	var x := CUME_BUSCA.position.x
 	while x < CUME_BUSCA.end.x:
+		Respiro.agora()
 		var z := CUME_BUSCA.position.y
 		while z < CUME_BUSCA.end.y:
 			var hh := v.altura(x, z)
@@ -204,9 +210,11 @@ static func _cume(v: Vale) -> void:
 	var alto := 26.0
 	var pes: Array[Vector3] = []
 	for k in 3:
+		Respiro.agora()
 		pes.append(Vector3(cos(k * TAU / 3.0 + 0.3), 0, sin(k * TAU / 3.0 + 0.3)))
 	var andares := 10
 	for i in andares:
+		Respiro.agora()
 		var y0 := alto * i / andares
 		var y1 := alto * (i + 1) / andares
 		var r0 := lerpf(2.2, 0.5, float(i) / andares)
@@ -221,6 +229,7 @@ static func _cume(v: Vale) -> void:
 			_barra(o, a1, b1, 0.1, mat)
 	var contorno := PackedVector3Array()
 	for k in 3:
+		Respiro.agora()
 		contorno.append(pes[k] * 2.3)
 		contorno.append(pes[k] * 0.6 + Vector3(0, alto, 0))
 	_casca(o, contorno)
@@ -246,6 +255,7 @@ static func _arvore(v: Vale) -> void:
 	var cx := AABB()
 	var tem := false
 	for par: Array in v._malhas[nome]:
+		Respiro.agora()
 		var b := (par[1] as Transform3D) * (par[0] as Mesh).get_aabb()
 		cx = b if not tem else cx.merge(b)
 		tem = true
@@ -264,12 +274,14 @@ static func _arvore(v: Vale) -> void:
 	v._grade_arv[cel] = l
 	# pedras em roda, meio enterradas, e samambaias nas raízes
 	for k in 7:
+		Respiro.agora()
 		var a := k * TAU / 7.0 + 0.5
 		var q := ARVORE + Vector2(cos(a), sin(a)) * (13.0 + 3.0 * (k % 2))
 		var pedra: String = ["q_pedra_a", "q_pedra_b", "q_pedra_c"][k % 3]
 		if v._malhas.has(pedra):
 			v._por(pedra, Transform3D(Basis(Vector3.UP, a * 2.0).scaled(Vector3.ONE * (2.2 + 0.7 * (k % 3))), Vector3(q.x, v.altura(q.x, q.y) - 0.3, q.y)), true)
 	for k in 12:
+		Respiro.agora()
 		var a2 := k * TAU / 12.0 + 0.2
 		var q2 := ARVORE + Vector2(cos(a2), sin(a2)) * (7.0 + 2.0 * (k % 3))
 		var planta: String = ["q_samambaia", "q_moita_flor", "q_planta_c"][k % 3]
@@ -303,6 +315,7 @@ static func _comboio(v: Vale, onde := COMBOIO, rumo := COMBOIO_RUMO) -> void:
 	v.add_child(corpo)
 	var meio_trem := Vector3(onde.x, 0.0, onde.y)
 	for c: Array in COMBOIO_CARROS:
+		Respiro.agora()
 		var f := frente.rotated(Vector3.UP, float(c[3]))
 		var l := Vector3(f.z, 0.0, -f.x)
 		var p: Vector3 = meio_trem + frente * float(c[1]) + lado * float(c[2])

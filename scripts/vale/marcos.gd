@@ -48,6 +48,7 @@ static func _copas_da_mae(v: Vale, nome: String, xf: Transform3D) -> void:
 	var pts := PackedVector3Array()
 	var topo := -INF
 	for par: Array in v._malhas[nome]:
+		Respiro.agora()
 		var faces := (par[0] as Mesh).get_faces()
 		var t: Transform3D = xf * (par[1] as Transform3D)
 		for k in range(0, faces.size(), 2):
@@ -58,6 +59,7 @@ static func _copas_da_mae(v: Vale, nome: String, xf: Transform3D) -> void:
 	var folhas := PackedVector3Array()
 	var meio := Vector3.ZERO
 	for w in pts:
+		Respiro.agora()
 		if w.y > corte:
 			folhas.append(w)
 			meio += w
@@ -67,11 +69,13 @@ static func _copas_da_mae(v: Vale, nome: String, xf: Transform3D) -> void:
 	# quatro grupos, começando um em cada quadrante em volta do meio
 	var centros: Array[Vector3] = []
 	for k in 4:
+		Respiro.agora()
 		var ang := k * TAU / 4.0 + 0.6
 		centros.append(meio + Vector3(cos(ang), 0, sin(ang)) * 9.0)
 	var dono := PackedInt32Array()
 	dono.resize(folhas.size())
 	for volta in 10:
+		Respiro.agora()
 		var soma: Array[Vector3] = [Vector3.ZERO, Vector3.ZERO, Vector3.ZERO, Vector3.ZERO]
 		var conta := [0, 0, 0, 0]
 		for n in folhas.size():
@@ -95,6 +99,7 @@ static func _copas_da_mae(v: Vale, nome: String, xf: Transform3D) -> void:
 	v.add_child(corpo)
 	v.rids_fixos.append(corpo.get_rid())  # a câmera atravessa a folhagem, como nas outras árvores
 	for k in 4:
+		Respiro.agora()
 		var alto := -INF
 		var baixo := INF
 		var raio := 0.0
@@ -142,12 +147,14 @@ static func _arvore_mae(v: Vale) -> void:
 	v._grade_arv[cel] = l
 	# pedras em roda e raízes de mato
 	for k in 7:
+		Respiro.agora()
 		var a := k * TAU / 7.0 + 0.3
 		var q := c + Vector2(cos(a), sin(a)) * (9.0 + 2.0 * (k % 2))
 		var pedra: String = ["q_pedra_a", "q_pedra_b", "q_pedra_c"][k % 3]
 		if v._malhas.has(pedra):
 			v._por(pedra, Transform3D(Basis(Vector3.UP, a * 2.0).scaled(Vector3.ONE * (1.6 + 0.5 * (k % 3))), Vector3(q.x, v._fora(q.x, q.y) - 0.15, q.y)), true)
 	for k in 10:
+		Respiro.agora()
 		var a2 := k * TAU / 10.0
 		var q2 := c + Vector2(cos(a2), sin(a2)) * (5.0 + 1.5 * (k % 3))
 		var planta: String = ["q_samambaia", "q_moita_flor", "q_planta_c"][k % 3]
@@ -185,6 +192,7 @@ static func _anel(v: Vale, corpo: StaticBody3D) -> void:
 	# onde o anel entra no chão: dois pés que barram quem anda
 	var eixo := base * Vector3.RIGHT
 	for lado: float in [-1.0, 1.0]:
+		Respiro.agora()
 		Obstaculos.registrar(c.x + eixo.x * 27.0 * lado, c.y + eixo.z * 27.0 * lado, 3.0)
 	anel = centro
 	Pista.montar(v, centro, (base * Vector3.UP).normalized())
@@ -196,6 +204,7 @@ static func _colunas(v: Vale) -> void:
 	var melhor := Vector2(430, -620)
 	var alto := -INF
 	for gx in range(-2, 5):
+		Respiro.agora()
 		for gz in range(-3, 4):
 			var q := Vector2(420 + gx * 40.0, -600 + gz * 40.0)
 			if maxf(absf(q.x), absf(q.y)) > 760.0 or v.agua(q.x, q.y) > -INF or v.normal_em(q.x, q.y).y < 0.88 or not Ruinas.livre(q.x, q.y):

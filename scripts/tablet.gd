@@ -593,6 +593,16 @@ static func icone(cv: CanvasItem, tipo: String, p: Vector2, lado: float, cor: Co
 			cv.draw_rect(Rect2(p - Vector2(r * 0.35, r * 0.55), Vector2(r * 0.7, r * 0.95)), fundo)
 			for s: float in [-1.0, 1.0]:
 				cv.draw_arc(p, r * 0.95, -0.5 + (0.0 if s > 0 else PI), 0.5 + (0.0 if s > 0 else PI), 8, cor, 2.0, true)
+		"tela":
+			# um monitor com as quinas puxadas para fora (encher a tela)
+			caixa(cv, Rect2(p - Vector2(r, r * 0.72), Vector2(r * 2, r * 1.3)), Color(0, 0, 0, 0), 3, cor, 2)
+			cv.draw_line(p + Vector2(0, r * 0.58), p + Vector2(0, r * 0.82), cor, 2.0)
+			cv.draw_line(p + Vector2(-r * 0.4, r * 0.84), p + Vector2(r * 0.4, r * 0.84), cor, 2.0)
+			for sx: float in [-1.0, 1.0]:
+				for sy: float in [-1.0, 1.0]:
+					var q := p + Vector2(sx * r * 0.62, -r * 0.07 + sy * r * 0.36)
+					cv.draw_line(q, q - Vector2(sx * r * 0.3, 0), cor, 2.0)
+					cv.draw_line(q, q - Vector2(0, sy * r * 0.2), cor, 2.0)
 		"teclado":
 			caixa(cv, Rect2(p - Vector2(r, r * 0.6), Vector2(r * 2, r * 1.2)), Color(0, 0, 0, 0), 3, cor, 2)
 			for j in 2:

@@ -49,12 +49,15 @@ static func montar(v: Vale) -> void:
 	var t0 := Time.get_ticks_msec()
 	var blocos: Array[PackedVector3Array] = []
 	for k in 6:
+		Respiro.agora()
 		blocos.append(_cubo_talhado(11 + k * 5, 3 + k % 3))
 	var tambores: Array[PackedVector3Array] = []
 	for k in 3:
+		Respiro.agora()
 		tambores.append(_tambor(7 + k * 3))
 	var total := 0
 	for sitio: Array in [["Arcos", ARCOS], ["Torre", TORRE], ["Patio", PATIO], ["Base", BASE]]:
+		Respiro.agora()
 		var d: Vector3 = sitio[1]
 		var o := Obra.new()
 		o.v = v
@@ -96,6 +99,7 @@ static func _arcos(o: Obra) -> void:
 	var alturas := [NASCENCA, NASCENCA, NASCENCA, NASCENCA, 5.2, 2.0]  # os dois últimos pilares são tocos
 	var arcos := [9, 9, 9, 4, 0]  # quantas pedras do arco sobraram (9 = inteiro), a partir do pilar da esquerda
 	for k in 6:
+		Respiro.agora()
 		var lx := (k - 2.5) * VAO
 		var y := o.chao(lx, 0.0) - 1.2
 		var topo: float = alturas[k]
@@ -114,6 +118,7 @@ static func _arcos(o: Obra) -> void:
 			o.bloco(Vector3(lx, NASCENCA + 0.02, 0), Vector3(3.0, 0.5, 3.6))  # a imposta, onde os arcos apoiam
 	var rm := 4.2 + 0.575
 	for a in 5:
+		Respiro.agora()
 		var cx := (a - 2.0) * VAO
 		for i in int(arcos[a]):
 			var ang := PI * (i + 0.5) / 9.0
@@ -122,6 +127,7 @@ static func _arcos(o: Obra) -> void:
 				Basis(Vector3(0, 0, 1), PI * 0.5 - ang + o.j(0.02)))
 	# o enchimento entre os arcos, em cima de cada pilar
 	for k in 5:
+		Respiro.agora()
 		var lx := (k - 2.5) * VAO
 		var esq: bool = k > 0 and int(arcos[k - 1]) == 9
 		var dir: bool = int(arcos[k]) == 9
@@ -135,6 +141,7 @@ static func _arcos(o: Obra) -> void:
 	# o leito por cima, até onde ainda há arco
 	var x := -2.5 * VAO - 1.6
 	while x < 0.5 * VAO + 1.0:
+		Respiro.agora()
 		var c := 3.7 + o.j(0.3)
 		o.bloco(Vector3(x + c * 0.5, NASCENCA + 0.25 + 5.65 + o.j(0.03), o.j(0.05)), Vector3(c - 0.04, 1.1, 3.8), Basis(Vector3.UP, o.j(0.015)))
 		x += c
@@ -145,8 +152,10 @@ static func _arcos(o: Obra) -> void:
 	o.entulho(Vector2(22.0, 0.0), Vector2(15.0, 8.0), 22, 0.7, 2.1)
 	o.entulho(Vector2(-12.0, 0.0), Vector2(18.0, 6.0), 7, 0.5, 1.2)
 	for p: Vector2 in [Vector2(-24, 0.6), Vector2(-9, -0.9), Vector2(1, 0.8)]:
+		Respiro.agora()
 		o.arbusto(Vector3(p.x, NASCENCA + 6.4, p.y), 1.1)
 	for p: Vector2 in [Vector2(-31, 3), Vector2(-15, -3.6), Vector2(-4, 3.4), Vector2(7, -3.8), Vector2(16, 5.5), Vector2(24, -5), Vector2(30, 2.4), Vector2(11.5, 0.5)]:
+		Respiro.agora()
 		o.arbusto(Vector3(p.x, o.chao(p.x, p.y), p.y), 1.5)
 
 
@@ -172,6 +181,7 @@ static func _torre(o: Obra) -> void:
 	o.anel(base, Basis.IDENTITY, TORRE_RAIO, 1.3, 1.2, 14, 16, fiadas)
 	# o que sobrou dos pisos, presos no lado inteiro (dá para pousar)
 	for piso: Array in [[5, 1.25], [10, 0.85]]:
+		Respiro.agora()
 		for i in 14:
 			var phi := (i + 0.5) * TAU / 14.0
 			if absf(angle_difference(phi, alto)) > (piso[1] as float):
@@ -203,6 +213,7 @@ static func _torre(o: Obra) -> void:
 	o.entulho(Vector2(7.0, 4.0), Vector2(6.0, 4.0), 9, 0.6, 1.6)
 	o.entulho(Vector2(0.0, 0.0), Vector2(4.2, 4.2), 6, 0.5, 1.0)
 	for p: Vector2 in [Vector2(-9, -4), Vector2(-8, 6), Vector2(4.5, -8.5), Vector2(9, 9.5), Vector2(-3.4, 2.6), Vector2(19, -1), Vector2(15, 11)]:
+		Respiro.agora()
 		o.arbusto(Vector3(p.x, o.chao(p.x, p.y), p.y), 1.5)
 	o.arbusto(Vector3(3.6, base.y + 6.6, 0.8), 1.0)
 
@@ -215,6 +226,7 @@ static func _patio(o: Obra) -> void:
 	var cantos := [Vector2(-m.x, -m.y), Vector2(m.x, -m.y), Vector2(m.x, m.y), Vector2(-m.x, m.y)]
 	var s := 0.0
 	for lado in 4:
+		Respiro.agora()
 		var a: Vector2 = cantos[lado]
 		var b: Vector2 = cantos[(lado + 1) % 4]
 		var comp := a.distance_to(b)
@@ -242,6 +254,7 @@ static func _patio(o: Obra) -> void:
 	var topo := cy + 1.2
 	# o berço: um aro de metal sobre calços, a cúpula no meio e a lente ainda acesa, bem fraca
 	for k in 4:
+		Respiro.agora()
 		var ang := k * TAU / 4.0 + 0.4
 		o.bloco(Vector3(cos(ang) * 2.65, topo + 0.3, sin(ang) * 2.65), Vector3(0.7, 0.6, 0.7), Basis(Vector3.UP, -ang), "casco_claro", false)
 	o.aro(Vector3(0, topo + 0.75, 0), 2.3, 3.0, "casco")
@@ -258,6 +271,7 @@ static func _patio(o: Obra) -> void:
 	var tambores_de := [6, 6, 3, 1, 6, 2]
 	var pes: Array[Vector3] = []
 	for k in 6:
+		Respiro.agora()
 		var ang := k * TAU / 6.0 + 0.52
 		var p := Vector2(cos(ang) * 8.4, sin(ang) * 8.4)
 		var y := o.chao(p.x, p.y) - 0.3
@@ -278,6 +292,7 @@ static func _patio(o: Obra) -> void:
 	var fora := Vector2(cos(ang3), sin(ang3))
 	var lado3 := Vector2(-fora.y, fora.x)
 	for jd in 4:
+		Respiro.agora()
 		var p := fora * (10.6 + jd * 1.45) + lado3 * (jd * 0.35 + o.j(0.12))
 		if absf(p.x) > m.x - 1.5 or absf(p.y) > m.y - 1.5:
 			break
@@ -286,6 +301,7 @@ static func _patio(o: Obra) -> void:
 	o.entulho(Vector2(-10.0, 5.0), Vector2(3.5, 4.0), 8, 0.5, 1.4)
 	o.entulho(Vector2(16.0, 0.0), Vector2(2.5, 4.0), 6, 0.6, 1.5)
 	for p: Vector2 in [Vector2(-13, -9), Vector2(-12.5, 8.5), Vector2(12.6, -9.2), Vector2(13, 8.6), Vector2(-5, -9.6), Vector2(4, 9.7), Vector2(-13.8, 0.5), Vector2(6.5, -3.4), Vector2(-6.2, 3.8), Vector2(17.5, 3)]:
+		Respiro.agora()
 		o.arbusto(Vector3(p.x, o.chao(p.x, p.y), p.y), 1.5)
 
 
@@ -297,15 +313,18 @@ static func _cubo_talhado(semente: int, lascas: int) -> PackedVector3Array:
 	rng.seed = semente
 	var planos: Array = []
 	for k in lascas:
+		Respiro.agora()
 		var d := Vector3(1.0 if rng.randf() < 0.5 else -1.0, 1.0 if rng.randf() < 0.6 else -1.0, 1.0 if rng.randf() < 0.5 else -1.0).normalized()
 		planos.append([d, 0.866 * rng.randf_range(0.74, 0.9)])
 	for k in 3:
+		Respiro.agora()
 		var e := [Vector3(1, 1, 0), Vector3(0, 1, 1), Vector3(1, 0, 1), Vector3(-1, 1, 0), Vector3(0, 1, -1), Vector3(1, 0, -1)][rng.randi() % 6] as Vector3
 		planos.append([e.normalized(), 0.7071 * rng.randf_range(0.86, 0.95)])
 	var n := 2
 	var faces := [[Vector3.RIGHT, Vector3.UP], [Vector3.LEFT, Vector3.UP], [Vector3.UP, Vector3.BACK], [Vector3.DOWN, Vector3.FORWARD], [Vector3.BACK, Vector3.UP], [Vector3.FORWARD, Vector3.UP]]
 	var tris := PackedVector3Array()
 	for f: Array in faces:
+		Respiro.agora()
 		var nf: Vector3 = f[0]
 		var u: Vector3 = f[1]
 		var w: Vector3 = nf.cross(u)
@@ -341,6 +360,7 @@ static func _tambor(semente: int) -> PackedVector3Array:
 	var gola_b: Array[Vector3] = []
 	var gola_c: Array[Vector3] = []
 	for i in lados:
+		Respiro.agora()
 		var a := i * TAU / lados
 		var r := 0.5 * rng.randf_range(0.965, 1.0)
 		var lasca := 0.82 if rng.randf() < 0.18 else 0.93
@@ -350,6 +370,7 @@ static func _tambor(semente: int) -> PackedVector3Array:
 		gola_c.append(Vector3(cos(a) * r * lasca, 1.0, sin(a) * r * lasca))
 	var tris := PackedVector3Array()
 	for i in lados:
+		Respiro.agora()
 		var k := (i + 1) % lados
 		for par: Array in [[gola_b, baixo], [baixo, cima], [cima, gola_c]]:
 			var de: Array[Vector3] = par[0]

@@ -84,6 +84,9 @@ func _ready() -> void:
 	Tempos.ligado = "--tempos" in args
 	Cache.ligado = not ("--sem-cache" in args)
 	Tempos.marca("início")
+	if Tempos.ligado:
+		print("TEMPO main._ready aos %d ms" % Time.get_ticks_msec())
+	Respiro.ligado = true  # a montagem do mundo atende a janela de tempos em tempos (doc §173)
 	# nos testes e nas fotos nada é lido nem gravado da última partida
 	Guardado.ativo = not ("--teste" in args or "--teste-vale" in args or "--captura" in args or "--vale-captura" in args)
 	Guardado.carregar()
@@ -118,6 +121,9 @@ func _ready() -> void:
 	if Guardado.ativo or "--carregando" in args:
 		carga = Carregando.new()
 		add_child(carga)
+		# atrás da tela de carregamento nada do mundo aparece: sem desenhar o 3D, os quadros da abertura são só a
+		# tela (desenhar o mundo pela metade levava até 2 s num quadro, doc §173)
+		get_viewport().disable_3d = true
 		await carga.mostrar(0.03, "Lendo o relevo")
 	if mapa == "":
 		# o vale é o jogo; a ilha pequena fica só para a bateria do voo (--teste) e as fotos antigas
@@ -163,6 +169,7 @@ func _ready() -> void:
 	armadura.name = "Armadura"
 	armadura.ilha = ilha
 	add_child(armadura)
+	Respiro.agora()
 	armadura.ponto_inicio = ilha.spawn
 	armadura.yaw_inicio = ilha.spawn_yaw
 	armadura.global_position = ilha.spawn
@@ -178,6 +185,7 @@ func _ready() -> void:
 	camera.ilha = ilha
 	camera.yaw = ilha.spawn_yaw
 	add_child(camera)
+	Respiro.agora()
 	armadura.camera = camera
 	if ciclo:
 		ciclo.camera = camera
@@ -193,21 +201,27 @@ func _ready() -> void:
 			camera.cam.attributes = lente
 			if ilha is Clareira:
 				add_child(PoeiraLuz.new())
+				Respiro.agora()
 				var petalas := PetalasAr.new()
 				petalas.mapa = ilha
 				add_child(petalas)
+				Respiro.agora()
 	var camada := CanvasLayer.new()
 	add_child(camada)
+	Respiro.agora()
 	hud = Hud.new()
 	hud.alvo = armadura
 	camada.add_child(hud)
+	Respiro.agora()
 	sons = Sons.new()
 	sons.armadura = armadura
 	add_child(sons)
+	Respiro.agora()
 	sons.iniciar()
 	vibra = Vibra.new()
 	vibra.armadura = armadura
 	add_child(vibra)
+	Respiro.agora()
 	vibra.iniciar()
 	if ilha is Clareira and ResourceLoader.exists("res://scripts/vale/cervo.gd"):
 		var k := 0
@@ -219,6 +233,7 @@ func _ready() -> void:
 			cervo.set("semente", 31 + k)
 			cervo.position = p
 			add_child(cervo)
+			Respiro.agora()
 			_pintar(cervo, ilha as Clareira)
 			k += 1
 	if ilha is Clareira:
@@ -226,6 +241,7 @@ func _ready() -> void:
 		tiro = Tiro.new()
 		tiro.armadura = armadura
 		add_child(tiro)
+		Respiro.agora()
 		hud.tiro = tiro
 		tiro.hud = hud
 		hud.tiro_no = tiro
@@ -234,12 +250,14 @@ func _ready() -> void:
 		roda.armadura = armadura
 		roda.hud = hud
 		add_child(roda)
+		Respiro.agora()
 		tiro.disparou.connect(sons.ao_atirar)
 		tiro.disparou.connect(vibra.ao_atirar)
 		mato = EfeitosMato.new()
 		mato.armadura = armadura
 		mato.mapa = ilha
 		add_child(mato)
+		Respiro.agora()
 		mato.atravessou_copa.connect(sons.ao_atravessar_copa)
 		if ilha is Vale:
 			var limite := LimiteMar.new()
@@ -247,6 +265,7 @@ func _ready() -> void:
 			limite.mapa = ilha
 			limite.hud = hud
 			add_child(limite)
+			Respiro.agora()
 			for q in (ilha as Vale).quedas:
 				sons.cachoeira_em(q)
 			# lugares com nome: aparecem na tela na chegada (os da maquete aprovada e as três ruínas)
@@ -254,6 +273,7 @@ func _ready() -> void:
 			locais = Locais.new()
 			locais.armadura = armadura
 			add_child(locais)
+			Respiro.agora()
 			var foz := mapa_vale._rio_ponto(mapa_vale._rio_s_foz)
 			for l: Array in [["Clareira", Vector2(0, 0), 95.0], ["Cachoeira", Vector2(Vale.POCO.x, Vale.POCO.y), 55.0],
 					["Mata Fechada", Vector2(140, -600), 190.0], ["Serra do Mirante", Vector2(mapa_vale.cume.x, mapa_vale.cume.z), 120.0],
@@ -281,14 +301,17 @@ func _ready() -> void:
 				vida_agua.mapa = mapa_vale
 				vida_agua.alvo = armadura
 				add_child(vida_agua)
+				Respiro.agora()
 			var capim := CapimVivo.new()
 			capim.mapa = ilha
 			capim.alvo = armadura
 			add_child(capim)
+			Respiro.agora()
 		var pane := Pane.new()
 		pane.armadura = armadura
 		pane.ciclo = ciclo
 		add_child(pane)
+		Respiro.agora()
 		if BaseVale.posto_drone.is_finite():
 			drone = DroneColega.new()
 			drone.name = "DroneColega"
@@ -296,6 +319,7 @@ func _ready() -> void:
 			drone.posto = BaseVale.posto_drone
 			drone.ruido = (ilha as Clareira)._tex
 			add_child(drone)
+			Respiro.agora()
 		if ilha is Vale:
 			pecas = PecasMundo.new()
 			pecas.name = "PecasMundo"
@@ -306,6 +330,7 @@ func _ready() -> void:
 			pecas.drone = drone
 			pecas.sons = sons
 			add_child(pecas)
+			Respiro.agora()
 			memorias = Memorias.new()
 			memorias.name = "Memorias"
 			memorias.armadura = armadura
@@ -313,6 +338,7 @@ func _ready() -> void:
 			memorias.hud = hud
 			memorias.pecas = pecas
 			add_child(memorias)
+			Respiro.agora()
 			hud.memorias = memorias
 			if BaseVale.boca_cilindro.is_finite():
 				oficina = Oficina.new()
@@ -323,6 +349,7 @@ func _ready() -> void:
 				oficina.sons = sons
 				oficina.drone = drone
 				add_child(oficina)
+				Respiro.agora()
 			if Fundicao.montada:
 				fundicao = Fundicao.new()
 				fundicao.name = "Fundicao"
@@ -331,6 +358,7 @@ func _ready() -> void:
 				fundicao.sons = sons
 				fundicao.mapa = ilha as Vale
 				add_child(fundicao)
+				Respiro.agora()
 				if locais:
 					locais.adicionar("A Fundição", Vector3(Fundicao.CENTRO.x, Fundicao.PISO + 4.0, Fundicao.CENTRO.y), Fundicao.RAIO + 14.0)
 			scanner = Scanner.new()
@@ -341,21 +369,26 @@ func _ready() -> void:
 			scanner.sons = sons
 			scanner.mapa = ilha as Vale
 			add_child(scanner)
+			Respiro.agora()
 		var noite := Noite.new()
 		noite.camera = camera
 		noite.armadura = armadura
 		add_child(noite)
+		Respiro.agora()
 		if ilha is Vale:
 			luzes_noite = LuzesNoite.new()
 			luzes_noite.name = "LuzesNoite"
 			add_child(luzes_noite)
+			Respiro.agora()
 		var agua_fx := EfeitosAgua.new()
 		agua_fx.armadura = armadura
 		agua_fx.mapa = ilha
 		add_child(agua_fx)
+		Respiro.agora()
 		som_lugar = SomAmbiente.new()
 		som_lugar.ouvinte = armadura
 		add_child(som_lugar)
+		Respiro.agora()
 		var pts: Array[Vector3] = []
 		for r in Clareira.RIACHO:
 			pts.append(Vector3(r.x, Clareira.NIVEL, r.y))
@@ -374,6 +407,7 @@ func _ready() -> void:
 			bando.semente = 11 + k_b
 			bando.pintar = pinta
 			add_child(bando)
+			Respiro.agora()
 			k_b += 1
 		var k_c := 0
 		for casa_c: Vector3 in [Vector3(9, 0, 24), Vector3(12, 0, 27), Vector3(44, 0, 52), Vector3(-56, 0, -4), Vector3(-20, 0, 70)]:
@@ -383,6 +417,7 @@ func _ready() -> void:
 			coelho.casa = casa_c
 			coelho.semente = 51 + k_c
 			add_child(coelho)
+			Respiro.agora()
 			_pintar(coelho, ilha as Clareira)
 			k_c += 1
 		# máquina agressiva: um mecha rio acima, longe do começo
@@ -394,6 +429,7 @@ func _ready() -> void:
 		mecha.semente = 5
 		mecha.iniciante = true  # o primeiro que o jogador acha: o mais fácil do jogo (2026-11-21)
 		add_child(mecha)
+		Respiro.agora()
 		var peixes := Peixes.new()
 		peixes.mapa = ilha
 		peixes.ameaca = armadura
@@ -401,6 +437,7 @@ func _ready() -> void:
 		peixes.raio = Clareira.LAGOA.z - 1.5
 		peixes.pintar = pinta
 		add_child(peixes)
+		Respiro.agora()
 		peixes.ligar_respingo(agua_fx)
 		peixes.saltou.connect(func(pos: Vector3) -> void: agua_fx._anel(pos, 0.2, 1.6, 0.8, 0.8))
 		if ilha is Vale:
@@ -410,12 +447,14 @@ func _ready() -> void:
 			vida.alvo = armadura
 			vida.pintar = pinta
 			add_child(vida)
+			Respiro.agora()
 			inimigos = InimigosVale.new()
 			inimigos.mapa = ilha
 			inimigos.alvo = armadura
 			inimigos.pintar = pinta
 			inimigos.hud = hud
 			add_child(inimigos)
+			Respiro.agora()
 			# a vida vista do alto (2026-11-22): peixes rente à água, pássaros no céu, os bichos de terra de longe e,
 			# perto do robô, borboletas e libélulas
 			peixes_raso = PeixesRaso.new()
@@ -423,21 +462,25 @@ func _ready() -> void:
 			peixes_raso.mapa = ilha
 			peixes_raso.alvo = armadura
 			add_child(peixes_raso)
+			Respiro.agora()
 			peixes_raso.saltou.connect(func(pos: Vector3) -> void: agua_fx._anel(pos, 0.15, 1.3, 0.7, 0.75))
 			aves_ceu = AvesCeu.new()
 			aves_ceu.name = "AvesCeu"
 			aves_ceu.mapa = ilha
 			aves_ceu.pontos_mar = peixes_raso.pontos_mar()
 			add_child(aves_ceu)
+			Respiro.agora()
 			vida_longe = VidaLonge.new()
 			vida_longe.name = "VidaLonge"
 			vida_longe.vida = vida
 			add_child(vida_longe)
+			Respiro.agora()
 			insetos = Insetos.new()
 			insetos.name = "Insetos"
 			insetos.mapa = ilha
 			insetos.alvo = armadura
 			add_child(insetos)
+			Respiro.agora()
 	# nas fotos as dicas ficam de fora, a não ser que se peça (`--dicas`)
 	if ilha is Vale and (not ("--vale-captura" in args) or "--dicas" in args):
 		var dicas := Dicas.new()
@@ -448,11 +491,13 @@ func _ready() -> void:
 		dicas.pecas = pecas
 		dicas.memorias = memorias
 		add_child(dicas)
+		Respiro.agora()
 		dicas_no = dicas
 	if ilha is Vale and BaseVale.boca_cilindro.is_finite():
 		var cilindros := CilindrosBase.new()
 		cilindros.name = "CilindrosBase"
 		add_child(cilindros)
+		Respiro.agora()
 		acoes = AcoesLugar.new()
 		acoes.name = "AcoesLugar"
 		acoes.armadura = armadura
@@ -461,11 +506,13 @@ func _ready() -> void:
 		acoes.camera = camera
 		acoes.locais = locais
 		add_child(acoes)
+		Respiro.agora()
 		cenas_vista = CenasVista.new()
 		cenas_vista.name = "CenasVista"
 		cenas_vista.armadura = armadura
 		cenas_vista.camera = camera
 		add_child(cenas_vista)
+		Respiro.agora()
 		musica = MusicaPasseio.new()
 		musica.name = "MusicaPasseio"
 		musica.armadura = armadura
@@ -473,12 +520,14 @@ func _ready() -> void:
 		musica.locais = locais
 		musica.memorias = memorias
 		add_child(musica)
+		Respiro.agora()
 		rotas = Rotas.new()
 		rotas.name = "Rotas"
 		rotas.armadura = armadura
 		rotas.hud = hud
 		rotas.mapa = ilha as Vale
 		add_child(rotas)
+		Respiro.agora()
 		armadura.golpe_chao.connect(rotas.no_golpe)
 		experiencia = Experiencia.new()
 		experiencia.name = "Experiencia"
@@ -486,6 +535,7 @@ func _ready() -> void:
 		experiencia.hud = hud
 		experiencia.locais = locais
 		add_child(experiencia)
+		Respiro.agora()
 		acampamentos = Acampamentos.new()
 		acampamentos.name = "Acampamentos"
 		acampamentos.mapa = ilha as Vale
@@ -493,21 +543,25 @@ func _ready() -> void:
 		acampamentos.hud = hud
 		acampamentos.vida = vida
 		add_child(acampamentos)
+		Respiro.agora()
 		procurados = Procurados.new()
 		procurados.name = "Procurados"
 		procurados.mapa = ilha as Vale
 		procurados.armadura = armadura
 		procurados.hud = hud
 		add_child(procurados)
+		Respiro.agora()
 		quadro = QuadroAvisos.new()
 		quadro.name = "QuadroAvisos"
 		quadro.procurados = procurados
 		add_child(quadro)
+		Respiro.agora()
 		radio_base = RadioBase.new()
 		radio_base.name = "RadioBase"
 		radio_base.armadura = armadura
 		radio_base.hud = hud
 		add_child(radio_base)
+		Respiro.agora()
 		horta = Horta.new()
 		horta.name = "Horta"
 		horta.mapa = ilha as Vale
@@ -515,6 +569,7 @@ func _ready() -> void:
 		horta.hud = hud
 		horta.acampamentos = acampamentos
 		add_child(horta)
+		Respiro.agora()
 		album = Album.new()
 		album.name = "Album"
 		album.armadura = armadura
@@ -523,12 +578,14 @@ func _ready() -> void:
 		album.hud = hud
 		album.mapa = ilha as Vale
 		add_child(album)
+		Respiro.agora()
 		clima = Clima.new()
 		clima.name = "Clima"
 		clima.ciclo = ciclo
 		clima.camera = camera
 		clima.mapa = ilha as Vale
 		add_child(clima)
+		Respiro.agora()
 		raposa_amiga = RaposaAmiga.new()
 		raposa_amiga.name = "RaposaAmiga"
 		raposa_amiga.armadura = armadura
@@ -536,6 +593,7 @@ func _ready() -> void:
 		raposa_amiga.mapa = ilha as Vale
 		raposa_amiga.vida = vida
 		add_child(raposa_amiga)
+		Respiro.agora()
 		pedidos = Pedidos.new()
 		pedidos.name = "Pedidos"
 		pedidos.quadro = quadro
@@ -546,6 +604,7 @@ func _ready() -> void:
 		pedidos.horta = horta
 		pedidos.acampamentos = acampamentos
 		add_child(pedidos)
+		Respiro.agora()
 		_anotar_pontos()
 		if memorias:
 			ninho = NinhoAve.new()
@@ -555,6 +614,7 @@ func _ready() -> void:
 			ninho.memorias = memorias
 			ninho.mapa = ilha
 			add_child(ninho)
+			Respiro.agora()
 			torre = MastroRadio.new()
 			torre.name = "MastroRadio"
 			torre.armadura = armadura
@@ -562,6 +622,7 @@ func _ready() -> void:
 			torre.memorias = memorias
 			torre.mapa = ilha as Vale
 			add_child(torre)
+			Respiro.agora()
 		if memorias and pecas:
 			minis = MiniRobos.new()
 			minis.name = "MiniRobos"
@@ -571,6 +632,7 @@ func _ready() -> void:
 			minis.pecas = pecas
 			minis.mapa = ilha
 			add_child(minis)
+			Respiro.agora()
 		if memorias and pecas:
 			robo_antigo = RoboAntigo.new()
 			robo_antigo.name = "RoboAntigo"
@@ -579,6 +641,7 @@ func _ready() -> void:
 			robo_antigo.memorias = memorias
 			robo_antigo.pecas = pecas
 			add_child(robo_antigo)
+			Respiro.agora()
 			amigos_novos = AmigosNovos.new()
 			amigos_novos.name = "AmigosNovos"
 			amigos_novos.armadura = armadura
@@ -586,6 +649,7 @@ func _ready() -> void:
 			amigos_novos.robos = robo_antigo
 			amigos_novos.mapa = pecas.mapa
 			add_child(amigos_novos)
+			Respiro.agora()
 			cachorro = CachorroVoador.new()
 			cachorro.name = "CachorroVoador"
 			cachorro.armadura = armadura
@@ -595,6 +659,7 @@ func _ready() -> void:
 			cachorro.robos = robo_antigo
 			cachorro.mapa = pecas.mapa
 			add_child(cachorro)
+			Respiro.agora()
 			mural = MuralAmigos.new()
 			mural.name = "MuralAmigos"
 			mural.armadura = armadura
@@ -605,6 +670,7 @@ func _ready() -> void:
 			mural.raposa = raposa_amiga
 			mural.cachorro = cachorro
 			add_child(mural)
+			Respiro.agora()
 	if ilha is Vale and memorias:
 		farol = FarolFinal.new()
 		farol.name = "FarolFinal"
@@ -613,6 +679,7 @@ func _ready() -> void:
 		farol.memorias = memorias
 		farol.dicas = dicas_no
 		add_child(farol)
+		Respiro.agora()
 	if simulacao:
 		(ilha as SimMapa).alvo = armadura
 		hud.simples = true
@@ -621,6 +688,7 @@ func _ready() -> void:
 		tiro = Tiro.new()
 		tiro.armadura = armadura
 		add_child(tiro)
+		Respiro.agora()
 		hud.tiro = tiro
 		tiro.hud = hud
 		hud.tiro_no = tiro
@@ -629,6 +697,7 @@ func _ready() -> void:
 		roda_sim.armadura = armadura
 		roda_sim.hud = hud
 		add_child(roda_sim)
+		Respiro.agora()
 		tiro.disparou.connect(sons.ao_atirar)
 		tiro.disparou.connect(vibra.ao_atirar)
 		armadura.golpe_chao.connect(func(onde: Vector3) -> void: get_tree().call_group("maquinas", "levar_impacto", onde))
@@ -641,16 +710,19 @@ func _ready() -> void:
 		tutor.carga = carga
 		tutor.livre_de_cara = Guardado.ativo and (bool(Guardado.progresso("simulacao_vista")) or not (Guardado.progresso("lugares") as Array).is_empty())
 		camada.add_child(tutor)
+		Respiro.agora()
 	# a janela de peça nova só existe no jogo de verdade (nos testes e nas fotos ela pararia tudo)
 	if Guardado.ativo and not simulacao:
 		cartao_peca = CartaoPeca.new()
 		cartao_peca.name = "CartaoPeca"
 		add_child(cartao_peca)
+		Respiro.agora()
 		CartaoPeca.ativo = cartao_peca
 	pausa = Pausa.new()
 	pausa.armadura = armadura
 	pausa.na_simulacao = simulacao
 	add_child(pausa)
+	Respiro.agora()
 	if tutor:
 		tutor.basico_feito.connect(pausa.perguntar_acordar)
 	if ilha is Vale:
@@ -668,13 +740,16 @@ func _ready() -> void:
 			if c is LimiteMar or c is Mecha:
 				historia.parar.append(c)
 		add_child(historia)
+		Respiro.agora()
 		historia.terminou.connect(_historia_terminou)
 	aplicar_ajustes()
 	if not simulacao:
 		_retomar_progresso()
 	set_process(true)
+	Respiro.ligado = false
 
 	if carga != null:
+		get_viewport().disable_3d = false
 		carga.fechar()
 	# a tela de abertura: uma vez por vez que o jogo abre (não na volta da simulação nem depois de recomeçar)
 	var abre: bool = Guardado.ativo and not abertura_vista and not ("--sem-abertura" in OS.get_cmdline_args()) and DisplayServer.get_name() != "headless"
@@ -704,8 +779,7 @@ func _ready() -> void:
 		add_child(cv)
 		cv.call("rodar", self)
 	else:
-		if OS.has_feature("linux") or OS.has_feature("windows"):
-			DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)
+		ModoTela.aplicar()
 		Input.mouse_mode = Input.MOUSE_MODE_CAPTURED
 
 
@@ -919,6 +993,7 @@ func aplicar_ajustes() -> void:
 	CameraVoo.fator_sens = SENSIBILIDADES[clampi(int(Guardado.ajuste("sensibilidade")), 0, SENSIBILIDADES.size() - 1)]
 	CameraVoo.inverter_y = bool(Guardado.ajuste("inverter_y"))
 	Vibra.ligada = bool(Guardado.ajuste("vibra"))
+	ModoTela.aplicar()
 
 
 var _guardar_t := 0.0

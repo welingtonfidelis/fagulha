@@ -492,6 +492,7 @@ static func _faisca(o: Ruinas.Obra, pe: Vector3, giro: float) -> void:
 			corpo_f.collision_mask = 0
 			o.v.add_child(corpo_f)
 			for mi3: MeshInstance3D in f.find_children("*", "MeshInstance3D", true, false):
+				Respiro.agora()
 				if not mi3.visible or mi3.mesh == null:
 					continue
 				var casco := mi3.mesh.create_convex_shape(true, true) as ConvexPolygonShape3D

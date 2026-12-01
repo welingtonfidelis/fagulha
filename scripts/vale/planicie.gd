@@ -54,6 +54,7 @@ static func arvores(tn: TerraNova) -> Array:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 4041
 	for c: Array in CAPOES:
+		Respiro.agora()
 		var centro := Vector2(c[0], c[1])
 		var r: float = c[2]
 		var postas: Array[Vector2] = []
@@ -84,6 +85,7 @@ static func arvores(tn: TerraNova) -> Array:
 			var s := lerpf(0.95, 1.55, meio) * rng.randf_range(0.9, 1.1)
 			fila.append([nome, _xf(tn, q, s, rng.randf() * TAU)])
 	for q: Vector2 in SOZINHAS:
+		Respiro.agora()
 		if not _cabe(tn, q, 8.0):
 			continue
 		var nome: String = ["q_comum_c", "q_torta_b", "q_comum_a", "q_torta_d"][fila.size() % 4]
@@ -120,27 +122,39 @@ static func montar(tn: TerraNova, v: Vale) -> void:
 	raiz.add_child(m.corpo)
 	var nua: Array[Vector3] = []
 	for k in TORRES.size():
+		Respiro.agora()
 		_torre(m, k, nua)
+	Respiro.agora()
 	_cabos(m)
+	Respiro.agora()
 	_lanca(m, nua)
+	Respiro.agora()
 	_trator(m, nua)
+	Respiro.agora()
 	_conteiner(m, nua)
+	Respiro.agora()
 	m.fechar()
+	Respiro.agora()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 5150
 	var pedras := _pedras(tn, v, rng)
 	var moitas := _moitas(tn, v, rng)
 	# o chão: terra nua, flores e palha
 	for t: Vector3 in TERRA_NUA:
+		Respiro.agora()
 		nua.append(t)
 	for t: Vector3 in nua:
+		Respiro.agora()
 		CapimVivo.batidos.append(t)
 		_terra_nua(v, raiz, t)
 	for c: Array in CAPOES:
+		Respiro.agora()
 		CapimVivo.floridos.append(Vector3(c[0], c[1], float(c[2]) + 10.0))
 	for q: Vector2 in SOZINHAS:
+		Respiro.agora()
 		CapimVivo.floridos.append(Vector3(q.x, q.y, 9.0))
 	for f: Vector3 in CAMPOS_FLOR:
+		Respiro.agora()
 		CapimVivo.floridos.append(f)
 	RenderingServer.global_shader_parameter_set("palha", Vector4(CENTRO.x, CENTRO.y, PALHA_RAIO, 1.0))
 	print("planície: %d torres, %d pedras, %d moitas, %d manchas de terra nua, %d de flores" % [TORRES.size(), pedras, moitas, nua.size(),
@@ -241,10 +255,12 @@ static func _torre(m: Acampamentos.Montagem, k: int, nua: Array[Vector3]) -> voi
 	rng.seed = 300 + k
 	var corte := 4.2 if estado == "toco" else INF
 	for s: Array in _pecas_torre(corte, rng):
+		Respiro.agora()
 		m.viga(base * (s[0] as Vector3), base * (s[1] as Vector3), s[2], s[3])
 	# as sapatas de concreto nos quatro pés (ficam no lugar, mesmo com a torre caída)
 	var pe0 := _loc(m, Vector2(t[0], t[1]))
 	for sx: float in [-1.0, 1.0]:
+		Respiro.agora()
 		for sz: float in [-1.0, 1.0]:
 			var p := Vector3(pe0.x + sx * 2.2, 0, pe0.y + sz * 2.2)
 			var py := m.chao(p.x, p.z)
@@ -258,6 +274,7 @@ static func _torre(m: Acampamentos.Montagem, k: int, nua: Array[Vector3]) -> voi
 	else:
 		var alto := 4.2 if estado == "toco" else TORRE_ALTA
 		for sx: float in [-1.0, 1.0]:
+			Respiro.agora()
 			for sz: float in [-1.0, 1.0]:
 				var a := base * Vector3(sx * 2.2, 0, sz * 2.2)
 				var w := lerpf(2.2, 0.5, pow(alto / TORRE_ALTA, 0.8))
@@ -272,6 +289,7 @@ static func _torre(m: Acampamentos.Montagem, k: int, nua: Array[Vector3]) -> voi
 			var rng2 := RandomNumberGenerator.new()
 			rng2.seed = 900
 			for s: Array in _pecas_torre(INF, rng2):
+				Respiro.agora()
 				var a: Vector3 = s[0]
 				var b: Vector3 = s[1]
 				if a.y < 4.6 or b.y < 4.6:
@@ -390,6 +408,7 @@ static func _trator(m: Acampamentos.Montagem, nua: Array[Vector3]) -> void:
 	var x_eixo := bb * Vector3.RIGHT
 	# rodas de trás (grandes) e a da frente que sobrou
 	for lado: float in [-1.0, 1.0]:
+		Respiro.agora()
 		_roda(m, em.call(lado * 0.95, 0.8, -0.9), x_eixo, 0.8, 0.45)
 	_roda(m, em.call(0.62, 0.42, 1.45), x_eixo, 0.42, 0.22)
 	# a roda que caiu, deitada no chão do lado
@@ -405,6 +424,7 @@ static func _trator(m: Acampamentos.Montagem, nua: Array[Vector3]) -> void:
 	m.caixa(em.call(0.0, 1.02, -0.35), Vector3(0.7, 0.55, 0.7), bb, "velho_vermelho", false)  # o câmbio
 	# os para-lamas de trás e o banco
 	for lado: float in [-1.0, 1.0]:
+		Respiro.agora()
 		m.caixa(em.call(lado * 0.95, 1.55, -0.9), Vector3(0.55, 0.06, 1.2), bb * Basis(Vector3.RIGHT, 0.0), "velho_vermelho", false)
 		m.caixa(em.call(lado * 0.95, 1.3, -0.35), Vector3(0.55, 0.5, 0.06), bb * Basis(Vector3.RIGHT, -0.5), "velho_vermelho", false)
 		m.caixa(em.call(lado * 0.95, 1.3, -1.45), Vector3(0.55, 0.5, 0.06), bb * Basis(Vector3.RIGHT, 0.5), "velho_vermelho", false)
@@ -416,6 +436,7 @@ static func _trator(m: Acampamentos.Montagem, nua: Array[Vector3]) -> void:
 	# o escapamento, de pé no capô, e a armação de proteção (torta para um lado)
 	m.cano(em.call(-0.25, 1.4, 1.2), em.call(-0.25, 2.3, 1.2), 0.055, "velho_ferro")
 	for lado: float in [-1.0, 1.0]:
+		Respiro.agora()
 		m.viga(em.call(lado * 0.8, 1.55, -1.45), em.call(lado * 0.7 + 0.15, 2.65, -1.4), 0.08, "velho_ferro")
 	m.viga(em.call(-0.55, 2.65, -1.4), em.call(0.85, 2.62, -1.4), 0.08, "velho_ferro")
 	var cx := BoxShape3D.new()
@@ -440,6 +461,7 @@ static func _conteiner(m: Acampamentos.Montagem, nua: Array[Vector3]) -> void:
 		return Vector3(q.x, y, q.y) + b * Vector3(x, yy, z)
 	var cor := "velho_conteiner"
 	for lado: float in [-1.0, 1.0]:
+		Respiro.agora()
 		m.chapa(em.call(0.0, 0.0, lado * larg * 0.5), comp, alt, b, cor)
 	m.chapa(em.call(-comp * 0.5, 0.0, 0.0), larg, alt, b * Basis(Vector3.UP, PI * 0.5), cor)
 	m.caixa(em.call(0.0, alt + 0.03, 0.0), Vector3(comp + 0.1, 0.08, larg + 0.1), b, cor, false)
@@ -449,11 +471,13 @@ static func _conteiner(m: Acampamentos.Montagem, nua: Array[Vector3]) -> void:
 	var bp := b * Basis(Vector3.UP, -0.35)
 	m.chapa(dob + bp * Vector3(larg * 0.25, 0.0, 0.03), larg * 0.5, alt, bp, cor)
 	for sx: float in [-1.0, 1.0]:
+		Respiro.agora()
 		for sz: float in [-1.0, 1.0]:
 			m.viga(em.call(sx * comp * 0.5, 0.0, sz * larg * 0.5), em.call(sx * comp * 0.5, alt + 0.08, sz * larg * 0.5), 0.16, "velho_ferro")
 		for hy: float in [0.05, alt + 0.02]:
 			m.viga(em.call(sx * comp * 0.5, hy, -larg * 0.5), em.call(sx * comp * 0.5, hy, larg * 0.5), 0.12, "velho_ferro")
 	for hy: float in [0.05, alt + 0.02]:
+		Respiro.agora()
 		for sz: float in [-1.0, 1.0]:
 			m.viga(em.call(-comp * 0.5, hy, sz * larg * 0.5), em.call(comp * 0.5, hy, sz * larg * 0.5), 0.12, "velho_ferro")
 	var cx := BoxShape3D.new()
@@ -469,6 +493,7 @@ static func _pedras(tn: TerraNova, v: Vale, rng: RandomNumberGenerator) -> int:
 	var postas := 0
 	var ocupados: Array[Vector2] = _ocupados()
 	for p: Array in PEDRAS:
+		Respiro.agora()
 		var c := Vector2(p[0], p[1])
 		if not _cabe(tn, c, 10.0):
 			continue
@@ -493,6 +518,7 @@ static func _pedras(tn: TerraNova, v: Vale, rng: RandomNumberGenerator) -> int:
 	var lajes := 0
 	var tentativas := 0
 	while lajes < 7 and tentativas < 400:
+		Respiro.agora()
 		tentativas += 1
 		var q := CENTRO + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(95.0, 380.0)
 		if not _cabe(tn, q, 12.0):
@@ -522,6 +548,7 @@ static func _pedra(v: Vale, nome: String, q: Vector2, s: float, giro: float, sob
 static func _moitas(tn: TerraNova, v: Vale, rng: RandomNumberGenerator) -> int:
 	var postas := 0
 	for c: Array in CAPOES:
+		Respiro.agora()
 		var centro := Vector2(c[0], c[1])
 		var r: float = c[2]
 		for i in int(r * 0.9):
@@ -533,6 +560,7 @@ static func _moitas(tn: TerraNova, v: Vale, rng: RandomNumberGenerator) -> int:
 				Vector3(q.x, v.altura(q.x, q.y) - 0.05, q.y)))
 			postas += 1
 	for q0: Vector2 in SOZINHAS:
+		Respiro.agora()
 		for i in 3:
 			var q := q0 + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(2.5, 4.5)
 			if not _cabe(tn, q, 6.0):
@@ -569,6 +597,7 @@ static func _terra_nua(v: Vale, pai: Node3D, t: Vector3) -> void:
 	var pts: Array[Vector3] = [Vector3(0, 0.08, 0)]
 	var ns: Array[Vector3] = [v.normal_em(t.x, t.y)]
 	for i in aneis:
+		Respiro.agora()
 		var rr := raio * 1.2 * float(i + 1) / aneis
 		for j in fatias:
 			var a := j * TAU / fatias
@@ -577,13 +606,16 @@ static func _terra_nua(v: Vale, pai: Node3D, t: Vector3) -> void:
 			pts.append(Vector3(wx - t.x, v.altura(wx, wz) - c.y + 0.08, wz - t.y))
 			ns.append(v.normal_em(wx, wz))
 	for i in pts.size():
+		Respiro.agora()
 		st.set_normal(ns[i])
 		st.add_vertex(pts[i])
 	for j in fatias:
+		Respiro.agora()
 		st.add_index(0)
 		st.add_index(1 + j)
 		st.add_index(1 + (j + 1) % fatias)
 	for i in aneis - 1:
+		Respiro.agora()
 		for j in fatias:
 			var j1 := (j + 1) % fatias
 			var a := 1 + i * fatias + j

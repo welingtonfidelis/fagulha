@@ -6,6 +6,9 @@ extends CanvasLayer
 ## `mostrar` entre os passos (Ilha.aviso); cada chamada desenha um quadro.
 
 const LARANJA := Color(1.0, 0.62, 0.3)
+const ROBO := preload("res://assets/ui/carga_robo.png")
+const PES := [Vector2(40, 268), Vector2(62, 252)]  # onde o fogo sai, em pixels da figura
+
 
 var _tela: Control
 var _f := 0.0
@@ -30,6 +33,10 @@ func mostrar(f: float, texto: String) -> void:
 	_f = maxf(_f, f)
 	_texto = texto
 	_tela.queue_redraw()
+	if DisplayServer.get_name() == "headless":
+		# sem janela (as baterias de teste) a Godot não desenha e nunca avisa o fim do quadro
+		await get_tree().process_frame
+		return
 	await RenderingServer.frame_post_draw
 
 
@@ -81,16 +88,13 @@ func _desenhar() -> void:
 	_morro(tam, horizonte + tam.y * 0.13, tam.y * 0.17, 2.3, 3.6, Color(0.085 * sombra, 0.16 * sombra, 0.14 * sombra, a))
 	_morro(tam, horizonte + tam.y * 0.25, tam.y * 0.15, 5.1, 2.4, Color(0.035 * sombra, 0.075 * sombra, 0.06 * sombra, a))
 	_tela.draw_rect(Rect2(0, horizonte + tam.y * 0.24, tam.x, tam.y), Color(0.03 * sombra, 0.065 * sombra, 0.052 * sombra, a))
-	# título
+	# o nome, como na tela de abertura (o negrito do Tablet, com a sombra leve embaixo)
 	var k := tam.y / 900.0
-	var nome := "FAÍSCA 2"
-	var tn := int(54 * k)
-	var wn := _fonte.get_string_size(nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tn).x
-	_tela.draw_string(_fonte, Vector2((tam.x - wn) * 0.5, tam.y * 0.30), nome, HORIZONTAL_ALIGNMENT_LEFT, -1, tn, Color(1, 1, 1, 0.95 * a))
-	var sub := "EM BUSCA DO SOSSEGO"
-	var ts := int(17 * k)
-	var wsub := _fonte.get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ts).x
-	_tela.draw_string(_fonte, Vector2((tam.x - wsub) * 0.5, tam.y * 0.30 + 34.0 * k), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, ts, Color(1, 1, 1, 0.6 * a))
+	var tn := int(78 * k)
+	var largura := tam.x
+	_tela.draw_string(Tablet.negrito(), Vector2(2.0 * k, tam.y * 0.30 + 4.0 * k), "Fagulha", HORIZONTAL_ALIGNMENT_CENTER, largura, tn, Color(0, 0, 0, 0.25 * a))
+	_tela.draw_string(Tablet.negrito(), Vector2(0, tam.y * 0.30), "Fagulha", HORIZONTAL_ALIGNMENT_CENTER, largura, tn, Color(1.0, 0.97, 0.9, a))
+	_tela.draw_string(_fonte, Vector2(0, tam.y * 0.30 + 44.0 * k), "Em Busca do Sossego", HORIZONTAL_ALIGNMENT_CENTER, largura, int(25 * k), Color(1.0, 0.9, 0.78, 0.9 * a))
 	# a linha do progresso e o passo
 	if _texto != "":
 		var larg := tam.x * 0.28
@@ -98,37 +102,30 @@ func _desenhar() -> void:
 		var y := tam.y * 0.90
 		_tela.draw_rect(Rect2(x0, y, larg, 2.0 * k), Color(1, 1, 1, 0.16 * a))
 		_tela.draw_rect(Rect2(x0, y, larg * _f, 2.0 * k), Color(LARANJA, a))
-		_robo(Vector2(x0 + larg * _f, y - 50.0 * k), k, a)
+		_robo(Vector2(x0 + larg * _f, y - 88.0 * k), k, a)
 		var tt := int(15 * k)
 		var wt := _fonte.get_string_size(_texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tt).x
 		_tela.draw_string(_fonte, Vector2((tam.x - wt) * 0.5, y + 26.0 * k), _texto, HORIZONTAL_ALIGNMENT_LEFT, -1, tt, Color(1, 1, 1, 0.7 * a))
 
 
-## O vulto do robô voando por cima da linha, na ponta do progresso: sobe, desce e inclina conforme avança,
-## com o jato aceso atrás. Desenhado de lado, em unidades de um corpo (o `u`).
+## O robô do jogo voando por cima da linha, na ponta do progresso: sobe, desce e inclina de leve conforme
+## avança, com o fogo dos pés tremendo atrás. A figura é o próprio robô (o corpo do começo) visto de lado,
+## renderizado por tools/fotos_robo_carga.gd (doc §173).
 func _robo(onde: Vector2, k: float, a: float) -> void:
-	var u := 62.0 * k
+	var tex: Texture2D = ROBO
+	var esc := 230.0 * k / tex.get_width()
 	var onda := _f * 21.0
-	var sobe := sin(onda) * 9.0 * k + sin(onda * 0.37 + 1.0) * 5.0 * k
-	var inclina := -cos(onda) * 0.22 - 0.06  # nariz para cima quando sobe
-	_tela.draw_set_transform(onde + Vector2(0, sobe), inclina, Vector2(u, u))
-	var cor := Color(0.93, 0.95, 0.98, 0.9 * a)
-	# jato dos pés: duas chamas que tremem
+	var sobe := sin(onda) * 7.0 * k + sin(onda * 0.37 + 1.0) * 4.0 * k
+	var inclina := -cos(onda) * 0.09
+	_tela.draw_set_transform(onde + Vector2(0, sobe), inclina, Vector2(esc, esc))
+	var meio := tex.get_size() * 0.5
+	# o fogo sai da sola dos pés, para trás e um pouco para cima (em pixels da figura)
 	var treme := 0.75 + 0.25 * sin(_f * 173.0)
-	for dy: float in [0.03, 0.13]:
-		_tela.draw_colored_polygon(PackedVector2Array([Vector2(-0.70, dy - 0.035), Vector2(-0.70, dy + 0.035), Vector2(-0.70 - 0.34 * treme, dy)]), Color(LARANJA, 0.95 * a))
-		_tela.draw_colored_polygon(PackedVector2Array([Vector2(-0.70, dy - 0.018), Vector2(-0.70, dy + 0.018), Vector2(-0.70 - 0.16 * treme, dy)]), Color(1.0, 0.9, 0.7, a))
-	# pernas para trás, uma um pouco aberta
-	_tela.draw_colored_polygon(PackedVector2Array([Vector2(-0.24, -0.03), Vector2(-0.70, -0.005), Vector2(-0.70, 0.065), Vector2(-0.24, 0.07)]), cor)
-	_tela.draw_colored_polygon(PackedVector2Array([Vector2(-0.24, 0.03), Vector2(-0.70, 0.095), Vector2(-0.70, 0.165), Vector2(-0.22, 0.12)]), cor)
-	# tronco, mochila e a asa do planador
-	_tela.draw_colored_polygon(PackedVector2Array([Vector2(-0.27, -0.10), Vector2(0.16, -0.12), Vector2(0.22, -0.02), Vector2(0.18, 0.11), Vector2(-0.27, 0.12)]), cor)
-	_tela.draw_colored_polygon(PackedVector2Array([Vector2(-0.24, -0.20), Vector2(0.04, -0.20), Vector2(0.08, -0.11), Vector2(-0.26, -0.10)]), cor)
-	_tela.draw_colored_polygon(PackedVector2Array([Vector2(-0.06, -0.20), Vector2(-0.52, -0.36), Vector2(-0.40, -0.26), Vector2(-0.22, -0.19)]), cor)
-	# cabeça com a antena, e o braço esticado para a frente
-	_tela.draw_circle(Vector2(0.31, -0.035), 0.105, cor)
-	_tela.draw_line(Vector2(0.30, -0.13), Vector2(0.24, -0.24), cor, 0.022)
-	_tela.draw_colored_polygon(PackedVector2Array([Vector2(0.06, 0.02), Vector2(0.56, 0.075), Vector2(0.60, 0.115), Vector2(0.56, 0.15), Vector2(0.06, 0.11)]), cor)
-	# o visor aceso
-	_tela.draw_rect(Rect2(0.33, -0.065, 0.075, 0.035), Color(LARANJA, a))
+	var rumo := Vector2(-0.86, -0.5)
+	var lado := Vector2(-rumo.y, rumo.x)
+	for pe: Vector2 in PES:
+		var p := pe - meio
+		_tela.draw_colored_polygon(PackedVector2Array([p + lado * 24.0, p - lado * 24.0, p + rumo * 170.0 * treme]), Color(LARANJA, 0.9 * a))
+		_tela.draw_colored_polygon(PackedVector2Array([p + lado * 12.0, p - lado * 12.0, p + rumo * 85.0 * treme]), Color(1.0, 0.9, 0.7, a))
+	_tela.draw_texture(tex, -meio, Color(1, 1, 1, a))
 	_tela.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)

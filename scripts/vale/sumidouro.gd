@@ -90,6 +90,7 @@ static func _mapa_solo() -> void:
 	_solo.resize(_solo_n.x * _solo_n.y)
 	var firmes := 0
 	for j in _solo_n.y:
+		Respiro.agora()
 		for i in _solo_n.x:
 			var x := _mn.x + (i + 0.5) * SOLO_PASSO
 			var z := _mn.z + (j + 0.5) * SOLO_PASSO
@@ -137,6 +138,7 @@ static func _perto_das_antigas(c: Vector2) -> bool:
 static func _achar_lugar(v: Vale) -> bool:
 	var melhor := INF
 	for gz in range(-31, 32):
+		Respiro.agora()
 		for gx in range(-31, 32):
 			var c := Vector2(gx * 24.0, gz * 24.0)
 			if c.length() < 300.0 or not Ruinas.livre(c.x, c.y) or _perto_das_antigas(c):
@@ -175,6 +177,7 @@ static func _achar_lugar(v: Vale) -> bool:
 	varanda = Vector2.ZERO
 	var perto := 70.0
 	for k in 16:
+		Respiro.agora()
 		var d2 := Vector2.from_angle(TAU * k / 16.0)
 		if d2.dot(dir) > 0.3:
 			continue
@@ -328,6 +331,7 @@ static func _enfeites(v: Vale) -> void:
 	# estalactites e estalagmites no salão e na câmara (fora do poço)
 	var pontos: Array[Vector2] = []
 	for i in 260:
+		Respiro.agora()
 		var xz := centro + dir * rng.randf_range(-24.0, 38.0) + perp * rng.randf_range(-22.0, 22.0)
 		if i % 4 == 0:
 			xz = _camara_xz() + Vector2.from_angle(rng.randf() * TAU) * rng.randf_range(0.0, 10.0)
@@ -347,6 +351,7 @@ static func _enfeites(v: Vale) -> void:
 		[centro + dir * ANEL_RAIO, ya + 2.0, COR_2], [centro - dir * ANEL_RAIO * 0.7 + perp * ANEL_RAIO * 0.7, ya + 2.0, COR_2],
 		[centro - dir * ANEL_RAIO * 0.7 - perp * ANEL_RAIO * 0.7, ya + 2.0, COR_2]]
 	for l: Array in lugares:
+		Respiro.agora()
 		var xz: Vector2 = l[0]
 		var pt := RochaMalha.piso_teto(xz.x, xz.y, l[1], vazio, extra)
 		if pt.x != INF:

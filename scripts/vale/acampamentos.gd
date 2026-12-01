@@ -131,13 +131,16 @@ func _ready() -> void:
 	# o acampamento do Planalto saiu em 2026-11-22: num jogo salvo antes, ele não conta mais
 	livres = livres.filter(func(id: String) -> bool: return not dado(id).is_empty())
 	for id: String in horas.keys():
+		Respiro.agora()
 		if not livres.has(id):
 			horas.erase(id)
 	for id: String in livres:
+		Respiro.agora()
 		if not horas.has(id):
 			horas[id] = 0.0
 	var k := 0
 	for d: Dictionary in LISTA:
+		Respiro.agora()
 		_montar(d, k)
 		k += 1
 	_bussola()
@@ -204,6 +207,7 @@ func _montar(d: Dictionary, k: int) -> void:
 	# as máquinas, no pátio, em volta do farolete (os ângulos contam a partir da entrada)
 	var n := int(d["maquinas"])
 	for i in n:
+		Respiro.agora()
 		var ang := (i + 0.5) * TAU / n
 		var casa := no.to_global(Vector3(sin(ang) * RAIO, 0.0, cos(ang) * RAIO))
 		casa.y = mapa.altura(casa.x, casa.z)
@@ -279,6 +283,7 @@ func _sinal(m: Montagem, camp: Dictionary) -> void:
 	var trechos := [[0.5, 3.3, 0.24, "tinta_vermelha"], [3.3, 5.9, 0.22, "tinta_branca"], [5.9, 8.3, 0.19, "tinta_vermelha"],
 		[8.3, 10.2, 0.16, "tinta_branca"], [10.2, alto, 0.13, "tinta_vermelha"]]
 	for t: Array in trechos:
+		Respiro.agora()
 		m.cano(Vector3(0, y0 + float(t[0]), 0), Vector3(0, y0 + float(t[1]), 0), float(t[2]), t[3])
 		m.cano(Vector3(0, y0 + float(t[0]) - 0.1, 0), Vector3(0, y0 + float(t[0]) + 0.14, 0), float(t[2]) + 0.06, "ferro")
 	var mastro := CylinderShape3D.new()
@@ -288,11 +293,13 @@ func _sinal(m: Montagem, camp: Dictionary) -> void:
 	# as travessas, com as caixas dos rádios e um prato pequeno
 	m.viga(Vector3(-1.3, y0 + 7.3, 0), Vector3(1.3, y0 + 7.3, 0), 0.1, "ferro")
 	for lado: float in [-1.0, 1.0]:
+		Respiro.agora()
 		m.caixa(Vector3(lado * 1.15, y0 + 6.95, 0), Vector3(0.32, 0.55, 0.26), Basis.IDENTITY, "chapa_cinza", false)
 	m.viga(Vector3(0, y0 + 9.6, -1.0), Vector3(0, y0 + 9.6, 1.0), 0.08, "ferro")
 	m.cano(Vector3(0, y0 + 9.6, 0.95), Vector3(0, y0 + 9.75, 1.15), 0.42, "chapa_cinza")
 	# três estais: do alto até as âncoras no chão, entre as casas das máquinas
 	for a: float in [deg_to_rad(20.0), deg_to_rad(140.0), deg_to_rad(260.0)]:
+		Respiro.agora()
 		var ax := sin(a) * 6.6
 		var az := cos(a) * 6.6
 		var ay := m.chao(ax, az)
@@ -303,6 +310,7 @@ func _sinal(m: Montagem, camp: Dictionary) -> void:
 		if a < PI * 0.5 or a > PI * 1.2:
 			m.bandeirolas(Vector3(0, y0 + 9.2, 0), Vector3(ax, ay + 0.5, az), ["lona_laranja", "lona_azul", "lona_creme", "lona_verde", "tinta_vermelha"])
 	for a: float in [deg_to_rad(205.0), deg_to_rad(232.0)]:
+		Respiro.agora()
 		_bateria(m, Vector2(sin(a) * 3.8, cos(a) * 3.8), -a, 1.0)
 	_bateria(m, Vector2(sin(deg_to_rad(218.0)) * 3.9, cos(deg_to_rad(218.0)) * 3.9), 0.3, 0.85, 0.8)
 	camp["topo_local"] = Vector3(0, y0 + alto + 0.15, 0)
@@ -312,9 +320,11 @@ func _sinal(m: Montagem, camp: Dictionary) -> void:
 		[132.0, 228.0, ["chapas", "tambores", "chapas", "chapas", "caixas", "chapas"]],
 		[242.0, 346.0, ["chapas", "caixas", "chapas", "tambores", "chapas", "caixas"]]]
 	for arco: Array in arcos:
+		Respiro.agora()
 		_arco(m, r, deg_to_rad(arco[0]), deg_to_rad(arco[1]), arco[2], 1.6)
 	# a entrada: dois postes com lanterna
 	for a: float in [deg_to_rad(-14.0), deg_to_rad(14.0)]:
+		Respiro.agora()
 		var p := Vector2(sin(a) * r, cos(a) * r)
 		var py := m.chao(p.x, p.y)
 		m.cano(Vector3(p.x, py - 0.1, p.y), Vector3(p.x, py + 2.3, p.y), 0.09, "ferro")
@@ -358,12 +368,14 @@ func _oficina(m: Montagem, camp: Dictionary) -> void:
 	var pe := 1.75
 	var cima := 1.15
 	for sx: float in [-1.0, 1.0]:
+		Respiro.agora()
 		for sz: float in [-1.0, 1.0]:
 			var a := Vector3(sx * pe, m.chao(sx * pe, sz * pe) - 0.2, sz * pe)
 			m.caixa(Vector3(a.x, a.y + 0.25, a.z), Vector3(0.6, 0.5, 0.6), Basis.IDENTITY, "concreto")
 			m.viga(a, Vector3(sx * cima, y0 + alto, sz * cima), 0.17, "ferro", true)
 	# os anéis e as cruzes de cada face
 	for nivel: Array in [[0.4, 2.6], [2.6, 4.8], [4.8, alto]]:
+		Respiro.agora()
 		var h0: float = nivel[0]
 		var h1: float = nivel[1]
 		var r0 := lerpf(pe, cima, h0 / alto)
@@ -383,6 +395,7 @@ func _oficina(m: Montagem, camp: Dictionary) -> void:
 	var py := y0 + alto
 	m.caixa(Vector3(0, py + 0.09, 0), Vector3(3.4, 0.18, 3.4), Basis.IDENTITY, "chapa_cinza")
 	for f in 4:
+		Respiro.agora()
 		var b := Basis(Vector3.UP, f * PI * 0.5)
 		for s: float in [-1.6, 0.0, 1.6]:
 			m.viga(b * Vector3(s, py + 0.15, 1.65), b * Vector3(s, py + 1.15, 1.65), 0.06, "ferro_claro")
@@ -395,6 +408,7 @@ func _oficina(m: Montagem, camp: Dictionary) -> void:
 			m.viga(b * Vector3(-1.6, py + hh, 1.65), b * Vector3(1.6, py + hh, 1.65), 0.05, "ferro_claro")
 	# o telhadinho cai para a frente (os postes da frente são mais baixos)
 	for sx: float in [-1.0, 1.0]:
+		Respiro.agora()
 		for sz: float in [-1.0, 1.0]:
 			m.viga(Vector3(sx * 1.55, py + 0.15, sz * 1.55), Vector3(sx * 1.55, py + 2.22 - sz * 0.12, sz * 1.55), 0.08, "ferro")
 	m.chapa(Vector3(0, py + 2.08, 1.95), 3.9, 3.9, Basis(Vector3.RIGHT, -PI * 0.5 + 0.064), "chapa_vermelha", false)
@@ -412,8 +426,10 @@ func _oficina(m: Montagem, camp: Dictionary) -> void:
 	var ez := pe + 0.35
 	var ey := m.chao(0, ez)
 	for lado: float in [-0.38, 0.38]:
+		Respiro.agora()
 		m.viga(Vector3(lado, ey - 0.1, ez), Vector3(lado, py + 0.2, cima + 0.12), 0.06, "ferro_claro")
 	for i in 17:
+		Respiro.agora()
 		var f2 := (i + 0.5) / 17.0
 		var dz := lerpf(ez, cima + 0.12, f2)
 		var dy := lerpf(ey, py, f2)
@@ -424,12 +440,14 @@ func _oficina(m: Montagem, camp: Dictionary) -> void:
 	_arco(m, r, deg_to_rad(212.0), deg_to_rad(322.0), ["pilha", "chapas", "caixas", "tambores", "chapas", "caixas"], 2.1)
 	_arco(m, r, deg_to_rad(148.0), deg_to_rad(212.0), ["chapas", "chapas", "chapas", "chapas"], 2.6)
 	for a: float in [deg_to_rad(38.0), deg_to_rad(322.0)]:
+		Respiro.agora()
 		var p := _no_arco(a, r - 1.0)
 		m.peca("Containers_Crate_Large", p, a, 1.0)
 		_lanterna(m, Vector3(p.x, m.chao(p.x, p.y) + 1.05, p.y), false)
 	# a oficina: o toldo comprido sobre as bancadas, as estantes, os armários e as lanternas penduradas
 	_toldo(m, deg_to_rad(180.0), 13.0, 8.2, 4.6, 3.1, 2.7, "lona_azul", false)
 	for i in 2:
+		Respiro.agora()
 		var a := deg_to_rad(180.0 + (i - 0.5) * 11.0)
 		var p := _no_arco(a, 14.6)
 		m.peca("Prop_Desk_Medium", p, a + PI, 0.95)
@@ -443,10 +461,12 @@ func _oficina(m: Montagem, camp: Dictionary) -> void:
 			m.peca("mallet", p + _tg(a) * 0.4, 0.3, 0.45, topo_mesa, false, Basis(Vector3.RIGHT, PI * 0.5))
 			m.peca("cog-b", p + _tg(a) * 0.95, 0.0, 0.55, topo_mesa, false)
 	for a: float in [deg_to_rad(156.0), deg_to_rad(204.0)]:
+		Respiro.agora()
 		m.peca("Prop_Shelves_ThinTall", _no_arco(a, 14.4), a + PI, 0.9)
 	m.peca("Prop_Locker", _no_arco(deg_to_rad(161.0), 14.9), deg_to_rad(161.0) + PI, 0.9)
 	m.peca("Prop_Locker", _no_arco(deg_to_rad(164.5), 14.9), deg_to_rad(164.5) + PI, 0.9)
 	for a: float in [deg_to_rad(170.0), deg_to_rad(190.0)]:
+		Respiro.agora()
 		var p := _no_arco(a, 12.4)
 		_lanterna(m, Vector3(p.x, m.chao(p.x, p.y) + 2.25, p.y), true)
 	# o posto de carga: um pilar com cabos, baterias empilhadas e um cabo pendurado até a torre
@@ -481,6 +501,7 @@ func _ferro_velho(m: Montagem, camp: Dictionary) -> void:
 	var lado := 2.0 * 1.15
 	var andares := 4
 	for i in andares:
+		Respiro.agora()
 		m.peca_em("metalframe", Vector3(0, y0 - 0.05 + i * lado, 0), (i % 2) * PI * 0.5, 1.15)
 	var topo := y0 + andares * lado
 	var torre := BoxShape3D.new()
@@ -488,8 +509,10 @@ func _ferro_velho(m: Montagem, camp: Dictionary) -> void:
 	m.forma(torre, Transform3D(Basis.IDENTITY, Vector3(0, (y0 + topo) * 0.5, 0)))
 	# a escada na face da frente
 	for lx: float in [-0.35, 0.35]:
+		Respiro.agora()
 		m.viga(Vector3(lx, y0, lado * 0.5 + 0.12), Vector3(lx, topo, lado * 0.5 + 0.12), 0.06, "ferro_claro")
 	for i in int((topo - y0) / 0.42):
+		Respiro.agora()
 		var hy := y0 + 0.3 + i * 0.42
 		m.viga(Vector3(-0.35, hy, lado * 0.5 + 0.12), Vector3(0.35, hy, lado * 0.5 + 0.12), 0.04, "ferro_claro")
 	# a lança: duas vigas com treliça, o contrapeso de concreto atrás e o ímã pendurado no cabo
@@ -500,9 +523,11 @@ func _ferro_velho(m: Montagem, camp: Dictionary) -> void:
 	var atras := -dir * 2.6
 	var lh := topo + 0.4
 	for s: float in [-0.32, 0.32]:
+		Respiro.agora()
 		m.viga(atras + lateral * s + Vector3(0, lh, 0), ponta + lateral * s * 0.5 + Vector3(0, lh + 0.25, 0), 0.12, "chapa_ocre")
 	m.viga(atras + Vector3(0, lh + 1.0, 0), ponta + Vector3(0, lh + 0.4, 0), 0.08, "chapa_ocre")
 	for i in 7:
+		Respiro.agora()
 		var f := float(i) / 6.0
 		var b0 := atras.lerp(ponta, f) + Vector3(0, lh + lerpf(0.0, 0.25, f), 0)
 		var b1 := atras.lerp(ponta, minf(f + 1.0 / 6.0, 1.0)) + Vector3(0, lh + 1.0 - 0.6 * minf(f + 1.0 / 6.0, 1.0), 0)
@@ -524,6 +549,7 @@ func _ferro_velho(m: Montagem, camp: Dictionary) -> void:
 	var pp := _no_arco(0.0, r)
 	m.peca("Door_Frame_Square", pp, 0.0, 1.0, 0.0, false)  # (a colisão só nos dois batentes: o vão fica livre)
 	for s: float in [-1.0, 1.0]:
+		Respiro.agora()
 		var bt := BoxShape3D.new()
 		bt.size = Vector3(0.6, 4.6, 0.55)
 		m.forma(bt, Transform3D(Basis.IDENTITY, Vector3(s * 2.12, m.chao(s * 2.12, r) + 2.3, r)))
@@ -534,6 +560,7 @@ func _ferro_velho(m: Montagem, camp: Dictionary) -> void:
 	m.caixa(Vector3(2.75, cy + 1.15, r - 0.9) + Basis(Vector3.BACK, giro_braco) * Vector3(2.2, 0, 0), Vector3(4.6, 0.2, 0.2),
 		Basis(Vector3.BACK, giro_braco), "aviso", false)
 	for s: float in [-1.0, 1.0]:
+		Respiro.agora()
 		var pl := _no_arco(s * deg_to_rad(11.0), r - 1.1)
 		m.peca("Containers_Crate_Medium_Grey", pl, s * 0.2, 0.9)
 		_lanterna(m, Vector3(pl.x, m.chao(pl.x, pl.y) + 0.6, pl.y), false)
@@ -548,6 +575,7 @@ func _ferro_velho(m: Montagem, camp: Dictionary) -> void:
 	var vento := m.peca("windturbine_tall", pv, deg_to_rad(138.0), 2.6)
 	_helice(vento)
 	for i in 3:
+		Respiro.agora()
 		var a := deg_to_rad(104.0 + i * 8.0)
 		m.peca("solarpanel", _no_arco(a, 14.6), a + PI * 0.5, 2.3)
 	_bateria(m, _no_arco(deg_to_rad(124.0), 12.0), 0.3, 1.1)
@@ -603,6 +631,7 @@ static func _dentro(a: float) -> Vector2:
 func _arco(m: Montagem, r: float, a0: float, a1: float, estilos: Array, alt: float, alto := false) -> void:
 	var n := estilos.size()
 	for i in n:
+		Respiro.agora()
 		var b0 := lerpf(a0, a1, float(i) / n)
 		var b1 := lerpf(a0, a1, float(i + 1) / n)
 		_trecho(m, estilos[i], _no_arco(b0, r), _no_arco(b1, r), alt, alto)
@@ -727,6 +756,7 @@ func _sucata(m: Montagem, p: Vector2, tam: float) -> Array:
 	m.esfera(Vector3(p.x, y0 - alto * 0.12, p.y), Vector3(r * 1.7, alto * 2.0, r * 1.5), m.rng.randf() * TAU, "ferro")
 	var cores := ["ferro", "ferro_claro", "ferro", "chapa_cinza"] + CHAPAS
 	for i in int(10 + 13 * tam * tam):
+		Respiro.agora()
 		var a := m.rng.randf() * TAU
 		var q := p + Vector2(cos(a), sin(a)) * r * sqrt(m.rng.randf()) * 1.05
 		var y: float = lerpf(y0, cone.call(q), m.rng.randf_range(0.7, 1.0))
@@ -744,6 +774,7 @@ func _sucata(m: Montagem, p: Vector2, tam: float) -> Array:
 	var qa := p + Vector2(cos(ac), sin(ac)) * r * 0.25
 	m.peca_em("Iron_Nuggets", Vector3(qa.x, cone.call(qa) - 0.35 * tam, qa.y), m.rng.randf() * TAU, 1.3 * tam)
 	for i in 5:
+		Respiro.agora()
 		var a := ac + 1.2 + i * TAU / 5.0 + m.rng.randf_range(-0.3, 0.3)
 		var q := p + Vector2(cos(a), sin(a)) * r * m.rng.randf_range(0.35, 0.8)
 		var de_pe := i % 2 == 0

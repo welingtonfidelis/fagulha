@@ -317,6 +317,7 @@ func _linha_curva(linha: Array[Vector2], passo: float, amp: float, onda: float, 
 	var base := PackedVector2Array()
 	var n := linha.size()
 	for i in n - 1:
+		Respiro.agora()
 		var p0 := linha[maxi(i - 1, 0)]
 		var p1 := linha[i]
 		var p2 := linha[i + 1]
@@ -330,10 +331,12 @@ func _linha_curva(linha: Array[Vector2], passo: float, amp: float, onda: float, 
 	comp.resize(base.size())
 	comp[0] = 0.0
 	for i in range(1, base.size()):
+		Respiro.agora()
 		comp[i] = comp[i - 1] + base[i].distance_to(base[i - 1])
 	var total := comp[comp.size() - 1]
 	var torta := PackedVector2Array()
 	for i in base.size():
+		Respiro.agora()
 		var a := base[maxi(i - 3, 0)]
 		var b := base[mini(i + 3, base.size() - 1)]
 		var lado := (b - a).normalized().orthogonal()
@@ -346,6 +349,7 @@ func _linha_curva(linha: Array[Vector2], passo: float, amp: float, onda: float, 
 	var saida := PackedVector2Array([torta[0]])
 	var resto := passo
 	for i in range(1, torta.size()):
+		Respiro.agora()
 		var a := torta[i - 1]
 		var d := a.distance_to(torta[i])
 		while d >= resto and d > 0.0:
@@ -369,6 +373,7 @@ func _preparar_rio() -> void:
 	var foz := sul.total()
 	var achou := false
 	for i in sul.pts.size():
+		Respiro.agora()
 		var q := sul.pts[i]
 		if not achou and maxf(absf(q.x), absf(q.y)) >= AGUA_DENTRO - 2.0:
 			borda = sul.s[i]
@@ -378,6 +383,7 @@ func _preparar_rio() -> void:
 			break
 	sul.niv.resize(sul.pts.size())
 	for i in sul.pts.size():
+		Respiro.agora()
 		sul.niv[i] = NIVEL if sul.s[i] <= borda else lerpf(NIVEL, MAR + 0.05, clampf((sul.s[i] - borda) / (foz - borda), 0.0, 1.0))
 	sul.fita_de = borda
 	sul.fita_ate = minf(foz + 24.0, sul.total())
@@ -394,6 +400,7 @@ func _preparar_rio() -> void:
 	var fim_fita := baixo.total()
 	var achou2 := false
 	for i in baixo.pts.size():
+		Respiro.agora()
 		var q := baixo.pts[i]
 		var resta := baixo.total() - baixo.s[i]
 		n = minf(n - 0.02, _fora(q.x, q.y) - 0.9) if i > 0 else POCO_NIVEL
@@ -417,6 +424,7 @@ func _preparar_rio() -> void:
 	var foz_d := dique.total()
 	var achou3 := false
 	for i in dique.pts.size():
+		Respiro.agora()
 		var q := dique.pts[i]
 		nd = maxf(MAR + 0.05, minf(nd - 0.01, _fora(q.x, q.y) - 0.6)) if i > 0 else nd
 		dique.niv[i] = nd
@@ -432,6 +440,7 @@ func _preparar_rio() -> void:
 	queda_topo = Vector3(NASCENTE.x, _fora(NASCENTE.x, NASCENTE.y) - 0.6, NASCENTE.y)
 	# o relevo de fora ganha os leitos e o poço (a clareira ganha os dela em _alt)
 	for gz in F_N:
+		Respiro.agora()
 		for gx in F_N:
 			var x := -F_META + gx * F_PASSO
 			var z := -F_META + gz * F_PASSO
@@ -462,6 +471,7 @@ func _rio_ponto(sv: float) -> Vector2:
 ## O chão com o leito dos rios: fundo chato, e a margem sobe da água em rampa suave até achar o terreno.
 func _cavar_rio(x: float, z: float, h: float) -> float:
 	for c: Curso in _cursos:
+		Respiro.agora()
 		var r := c.perto(x, z, 190.0)
 		if r.x > 190.0:
 			continue
@@ -532,6 +542,7 @@ func _fita_rio() -> void:
 	mat.set_shader_parameter("pela_fita", true)
 	mat.set_shader_parameter("largura", RIO_FAIXA * 2.0)
 	for c: Curso in _cursos:
+		Respiro.agora()
 		var verts := PackedVector3Array()
 		var nrms := PackedVector3Array()
 		var uvs := PackedVector2Array()
@@ -576,6 +587,7 @@ func _fita_rio() -> void:
 	disco.name = "EspelhoDoPoco"
 	var raios := PackedFloat32Array()
 	for k in 48:
+		Respiro.agora()
 		var d := Vector2.from_angle(TAU * k / 48.0)
 		var r := POCO.z * 1.32
 		var s := r
@@ -588,6 +600,7 @@ func _fita_rio() -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_normal(Vector3.UP)
 	for k in 48:
+		Respiro.agora()
 		var k2 := (k + 1) % 48
 		var a := Vector2.from_angle(TAU * k / 48.0) * raios[k]
 		var b := Vector2.from_angle(TAU * k2 / 48.0) * raios[k2]
@@ -687,6 +700,7 @@ func _arvore_cabe(x: float, z: float) -> bool:
 func _cume() -> void:
 	var melhor := 0
 	for i in _fora_h.size():
+		Respiro.agora()
 		if _fora_h[i] > _fora_h[melhor]:
 			melhor = i
 	var x := -F_META + (melhor % F_N) * F_PASSO
@@ -715,6 +729,7 @@ func _preparar_costa() -> void:
 	_costa_terra.fill(-1)
 	var fila := PackedInt32Array()
 	for iz in _cn.y:
+		Respiro.agora()
 		for ix in nx:
 			var x := _c0.x + ix * C_PASSO
 			var z := _c0.y + iz * C_PASSO
@@ -725,6 +740,7 @@ func _preparar_costa() -> void:
 				fila.append(i)
 	var k := 0
 	while k < fila.size():
+		Respiro.agora()
 		var i := fila[k]
 		k += 1
 		var ix := i % nx
@@ -787,6 +803,7 @@ func _malha_fora() -> void:
 	var furo := int(C_META / F_PASSO)  # quadrados da clareira, de cada lado do centro
 	var meio := (F_N - 1) / 2
 	for bz in (F_N - 1) / bl:
+		Respiro.agora()
 		for bx in (F_N - 1) / bl:
 			var verts := PackedVector3Array()
 			var nrms := PackedVector3Array()
@@ -896,6 +913,7 @@ func _falesia_da_borda() -> void:
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	for v in faces:
+		Respiro.agora()
 		st.add_vertex(v)
 	st.generate_normals()
 	var mat := ShaderMaterial.new()
@@ -1008,6 +1026,7 @@ func _colisao_dos_tortos(dados: PackedFloat32Array, meio: int, furo: int) -> voi
 	var c1 := meio + furo + 2
 	var tortos := 0
 	for gz in n - 1:
+		Respiro.agora()
 		var l0 := gz * n
 		var na_clareira_z := gz >= c0 and gz <= c1
 		for gx in n - 1:
@@ -1022,6 +1041,7 @@ func _colisao_dos_tortos(dados: PackedFloat32Array, meio: int, furo: int) -> voi
 				tortos += 1
 	var faces := PackedVector3Array()
 	for gz in n - 1:
+		Respiro.agora()
 		var l0 := gz * n
 		var z0 := -F_META + gz * F_PASSO
 		var z1 := z0 + F_PASSO
@@ -1038,6 +1058,7 @@ func _colisao_dos_tortos(dados: PackedFloat32Array, meio: int, furo: int) -> voi
 			# a mesma ordem da `_malha_fora`: (a, b, c) e (a, c, d), a diagonal de a até c
 			faces.append_array(PackedVector3Array([a, b, c, a, c, d]))
 	for i in n * n:
+		Respiro.agora()
 		if desce[i] == 1:
 			dados[i] -= DESCE
 	if faces.is_empty():
@@ -1062,6 +1083,7 @@ func _colisao_fora() -> void:
 	var furo := int(C_META / F_PASSO) - 1
 	var meio := (F_N - 1) / 2
 	for gz in range(meio - furo, meio + furo + 1):
+		Respiro.agora()
 		for gx in range(meio - furo, meio + furo + 1):
 			# o relevo de fora não vale dentro da clareira (lá ele pode passar por cima do chão dela)
 			var x := -F_META + gx * F_PASSO
@@ -1086,6 +1108,7 @@ func _colisao_fora() -> void:
 	# abaixo do ponto mais fundo do mapa, para o robô que mergulha lá fora não cair no vazio
 	var mais_fundo := 0.0
 	for h in dados:
+		Respiro.agora()
 		mais_fundo = minf(mais_fundo, h)
 	# (uma caixa larga, não um WorldBoundaryShape3D: no Jolt o plano "sem fim" só vai até 1 km do corpo)
 	var laje_fundo := BoxShape3D.new()
@@ -1175,6 +1198,7 @@ func _plantas_do_chao() -> void:
 		var passo := 6.0
 		var z := -F_META + 10.0
 		while z < F_META - 10.0:
+			Respiro.agora()
 			var x := -F_META + 10.0
 			while x < F_META - 10.0:
 				var px := x + rng.randf_range(-2.8, 2.8)
@@ -1285,6 +1309,7 @@ func _plantas_do_chao() -> void:
 		Cache.gravar("plantas_chao", {"fila": fila, "pedras": pedras})
 	plantas_chao = fila.size()
 	for item in fila:
+		Respiro.agora()
 		var onde: Vector3 = (item[1] as Transform3D).origin
 		if not plantas_amostra.has(item[0]) and Vector2(onde.x, onde.z).length() > 150.0 and Vector2(onde.x, onde.z).length() < 500.0:
 			plantas_amostra[item[0]] = onde
@@ -1294,12 +1319,14 @@ func _plantas_do_chao() -> void:
 			plantas_amostra["margem"] = onde
 	var grupos := {}
 	for item in fila:
+		Respiro.agora()
 		var xf: Transform3D = item[1]
 		var chave := "%s|%d|%d" % [item[0], floori(xf.origin.x / 160.0), floori(xf.origin.z / 160.0)]
 		if not grupos.has(chave):
 			grupos[chave] = []
 		(grupos[chave] as Array).append(xf)
 	for chave in grupos:
+		Respiro.agora()
 		var tipo: String = (chave as String).split("|")[0]
 		var xfs: Array = grupos[chave]
 		var centro := Vector3.ZERO
@@ -1316,6 +1343,7 @@ func _plantas_do_chao() -> void:
 	add_child(corpo)
 	var formas := {}
 	for item in pedras:
+		Respiro.agora()
 		var nome: String = item[0]
 		if not formas.has(nome):
 			formas[nome] = ((_malhas[nome] as Array)[0][0] as Mesh).create_convex_shape()
@@ -1347,6 +1375,7 @@ func _mata_fora() -> void:
 	var passo := 9.0
 	var z := -F_META + 12.0
 	while z < F_META - 12.0:
+		Respiro.agora()
 		var x := -F_META + 12.0
 		while x < F_META - 12.0:
 			var px := x + rng.randf_range(-3.6, 3.6)
@@ -1403,6 +1432,7 @@ func _mata_fora() -> void:
 	_fila_q = fila
 	# grade para a colisão e para as folhas ao atravessar as copas
 	for i in range(primeiro, arv_pos.size()):
+		Respiro.agora()
 		var cel := Vector2i(floori(arv_pos[i].x / CELULA_ARVORE), floori(arv_pos[i].z / CELULA_ARVORE))
 		var l: PackedInt32Array = _grade_arv.get(cel, PackedInt32Array())
 		l.append(i)
@@ -1411,12 +1441,14 @@ func _mata_fora() -> void:
 	# de VULTO_ATE. A troca é árvore a árvore (Clareira._multi)
 	var grupos := {}
 	for item in fila:
+		Respiro.agora()
 		var xf: Transform3D = item[1]
 		var chave := "%s|%d|%d" % [item[0], floori(xf.origin.x / 100.0), floori(xf.origin.z / 100.0)]
 		if not grupos.has(chave):
 			grupos[chave] = []
 		(grupos[chave] as Array).append(xf)
 	for chave in grupos:
+		Respiro.agora()
 		var tipo: String = (chave as String).split("|")[0]
 		var xfs: Array = grupos[chave]
 		var centro := Vector3.ZERO
@@ -1425,8 +1457,10 @@ func _mata_fora() -> void:
 		centro /= xfs.size()
 		_multi(tipo, xfs, centro, 0.0, TROCA_ARVORE, true)
 	for g in _por_bloco(fila, 200.0, true):
+		Respiro.agora()
 		var xfs2: Array = g[1]
 		_multi(g[0], xfs2, _centro(xfs2), TROCA_ARVORE, TROCA_VULTO, false)
 	for g2 in _por_bloco(fila, 400.0, true, true):
+		Respiro.agora()
 		var xfs3: Array = g2[1]
 		_multi(g2[0], xfs3, _centro(xfs3), TROCA_VULTO, VULTO_ATE, false)

@@ -178,6 +178,7 @@ static func cavar(t: TerraNova) -> void:
 	var mn := cantos[0]
 	var mx := cantos[0]
 	for c in cantos:
+		Respiro.agora()
 		mn = mn.min(c)
 		mx = mx.max(c)
 	_g0 = Vector2i(floori((mn.x - TerraNova.X0) / TerraNova.PASSO) - 1, floori((mn.z - TerraNova.Z0) / TerraNova.PASSO) - 1)
@@ -188,6 +189,7 @@ static func cavar(t: TerraNova) -> void:
 	_baixo.fill(0)
 	var alto := -INF
 	for lz in _gn.y:
+		Respiro.agora()
 		for lx in _gn.x:
 			var hv := t.h[(_g0.y + lz) * TerraNova.NX + _g0.x + lx]
 			_antes[lz * _gn.x + lx] = hv
@@ -202,6 +204,7 @@ static func cavar(t: TerraNova) -> void:
 		novo = guardado
 	else:
 		for lz in _gn.y:
+			Respiro.agora()
 			for lx in _gn.x:
 				var gx := _g0.x + lx
 				var gz := _g0.y + lz
@@ -216,6 +219,7 @@ static func cavar(t: TerraNova) -> void:
 					y += 0.6
 		var fundo := {}
 		for chave: Vector2i in novo:
+			Respiro.agora()
 			var m := float(novo[chave])
 			for dz in [-1, 0, 1]:
 				for dx in [-1, 0, 1]:
@@ -223,6 +227,7 @@ static func cavar(t: TerraNova) -> void:
 			fundo[chave] = m
 		novo = fundo
 		for volta in 2:
+			Respiro.agora()
 			var mais := {}
 			for chave: Vector2i in novo:
 				for dz in [-1, 0, 1]:
@@ -235,6 +240,7 @@ static func cavar(t: TerraNova) -> void:
 		Cache.gravar("boca_degelo_rebaixo", novo)
 	var baixados := 0
 	for chave: Vector2i in novo:
+		Respiro.agora()
 		var i := chave.y * TerraNova.NX + chave.x
 		var y2 := float(novo[chave])
 		if y2 < t.h[i]:
@@ -351,6 +357,7 @@ static func _enfeites(v: Vale) -> void:
 		Vector3(SALAO_A - 11.0, 9.0, 0.9), Vector3(SALAO_A + 15.0, 3.0, 1.2),
 		Vector3(24.0, 4.5, 0.6), Vector3(42.0, -5.0, 0.7), Vector3(62.0, 3.5, 0.8)]
 	for l in lugares:
+		Respiro.agora()
 		var p := _mundo(l.x, l.y, _piso_em(l.x) + 3.0)
 		var pt := piso_teto(p.x, p.z, p.y)
 		if pt.x != INF and pt.x > p.y - 24.0:
@@ -378,6 +385,7 @@ static func _pingentes(v: Vale, rng: RandomNumberGenerator) -> void:
 	cone.rings = 2
 	var lista: Array[Transform3D] = []
 	for i in 380:
+		Respiro.agora()
 		# os primeiros 80 vão na beira da boca: uma franja de pingentes compridos que se vê lá de fora
 		var na_beira := i < 80
 		var a := rng.randf_range(0.0, 6.0) if na_beira else rng.randf_range(8.0, SALAO_A + SALAO.x - 2.0)
@@ -399,6 +407,7 @@ static func _pingentes(v: Vale, rng: RandomNumberGenerator) -> void:
 	mm.mesh = cone
 	mm.instance_count = lista.size()
 	for i in lista.size():
+		Respiro.agora()
 		mm.set_instance_transform(i, lista[i])
 	var mmi := MultiMeshInstance3D.new()
 	mmi.name = "PingentesDeGelo"

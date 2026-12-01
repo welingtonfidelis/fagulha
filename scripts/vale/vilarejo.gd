@@ -55,6 +55,7 @@ static func montar(v: Vale) -> void:
 	v.add_child(corpo)
 	var tris := 0
 	for nome: String in PECAS:
+		Respiro.agora()
 		var cena := load(PASTA + nome + ".glb") as PackedScene
 		if cena == null:
 			push_warning("vilarejo: falta %s.glb" % nome)
@@ -87,6 +88,7 @@ static func montar(v: Vale) -> void:
 	var largura := _largura_modelo(v, "q_moita")
 	if largura > 0.1:
 		for mo: Dictionary in _info.get("moitas", []):
+			Respiro.agora()
 			var p := no_mundo(mo["p"])
 			var u := Clareira.sorte_do_lugar(p.x, p.z)
 			var s := 2.5 * float(mo["r"]) / largura
@@ -95,6 +97,7 @@ static func montar(v: Vale) -> void:
 			moitas += 1
 	# as casas, a caixa d'água, a estufa e a energia: caixas para os bichos sem física não atravessarem
 	for o: Dictionary in _info["obstaculos"]:
+		Respiro.agora()
 		var oc: Array = o["c"]
 		var tam: Array = o["tam"]
 		var caixa := BoxShape3D.new()
@@ -128,6 +131,7 @@ static func _relativo(ate: Node, no: Node3D) -> Transform3D:
 ## a cor chapada do material onde não há textura (as hastes dos postes).
 static func _pintar(v: Vale, mi: MeshInstance3D) -> void:
 	for s in mi.mesh.get_surface_count():
+		Respiro.agora()
 		var m := mi.mesh.surface_get_material(s) as BaseMaterial3D
 		var chave := "nada"
 		if m and m.albedo_texture:

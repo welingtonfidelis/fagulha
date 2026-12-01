@@ -76,6 +76,7 @@ static func cavar(v: Vale) -> void:
 	marca.resize(n * n)
 	var ja_mexidos := 0
 	for gz in n:
+		Respiro.agora()
 		var z := -Vale.F_META + gz * Vale.F_PASSO
 		var lz := z - CENTRO.y
 		if lz > MZ + 60.0 or lz < -MZ - 150.0:
@@ -114,6 +115,7 @@ static func cavar(v: Vale) -> void:
 				marca[i] = 1
 	# a área do ombro, com a folga de um nó para cada lado
 	for gz in range(1, n - 1):
+		Respiro.agora()
 		for gx in range(1, n - 1):
 			var i := gz * n + gx
 			if marca[i] == 1 or marca[i - 1] == 1 or marca[i + 1] == 1 or marca[i - n] == 1 or marca[i + n] == 1:
@@ -253,6 +255,7 @@ static func _parede(v: Node3D, corpo: StaticBody3D, rng: RandomNumberGenerator, 
 	var n := int(ceil(comp / 10.0))
 	var passo := comp / n
 	for i in n:
+		Respiro.agora()
 		var s := (i + 0.5) * passo
 		if s > vao.x and s < vao.y:
 			continue
@@ -279,6 +282,7 @@ static func _escombros(v: Node3D, corpo: StaticBody3D, rng: RandomNumberGenerato
 	_caixa(v, corpo, Vector3(tam * 2.2, tam * 1.5, tam), Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.12, 0.12), rng.randf() * TAU, rng.randf_range(-0.2, 0.2))), p + Vector3(0, tam * 0.6, 0)),
 		_mat(CONCRETO.lightened(0.06), 0.15, 0.55), true, true)
 	for i in 5:
+		Respiro.agora()
 		var t := tam * rng.randf_range(0.3, 0.75)
 		var q := p + Vector3(rng.randf_range(-1.0, 1.0), 0, rng.randf_range(-1.0, 1.0)).normalized() * tam * rng.randf_range(1.2, 2.2)
 		_caixa(v, corpo, Vector3(t * 1.6, t, t * 1.2), Transform3D(Basis.from_euler(Vector3(rng.randf_range(-0.4, 0.4), rng.randf() * TAU, rng.randf_range(-0.4, 0.4))), q + Vector3(0, t * 0.35, 0)),
@@ -306,6 +310,7 @@ static func _fila_de_luzes(v: Node3D, corpo: StaticBody3D, meio: Vector3, eixo: 
 	var b := Basis(Vector3.UP, atan2(-eixo.z, eixo.x))
 	var passo := comp / LUZES_FILA
 	for i in LUZES_FILA:
+		Respiro.agora()
 		var m := _luz(COR_ENTRADA, 0.0)
 		_caixa(v, corpo, Vector3(passo * 0.72, 0.42, 0.42), Transform3D(b, meio + eixo * ((i + 0.5) * passo - comp * 0.5)), m, false)
 		mats.append(m)
@@ -357,6 +362,7 @@ static func _mureta(v: Node3D, corpo: StaticBody3D, p: Vector3, comp: float, gir
 	_caixa(v, corpo, Vector3(comp - 0.15, 0.12, 0.88), Transform3D(b, p + Vector3(0, alt - 0.1, 0)), _mat(FERRO, 0.6, 0.1), false)
 	# as pontas lascadas: um dente mais baixo em cada ponta, por cima da base
 	for s: float in [-1.0, 1.0]:
+		Respiro.agora()
 		_caixa(v, corpo, Vector3(0.5, alt * 0.25, 1.24), Transform3D(b, p + b * Vector3(s * (comp * 0.5 - 0.25), alt * 0.42 + alt * 0.125 - 0.1, 0)), _mat(cor.darkened(0.12), 0.25, 0.2), false)
 
 
@@ -423,6 +429,7 @@ static func _colisao_de(corpo: StaticBody3D, caixa: AABB, xf: Transform3D) -> vo
 static func _colisao_malha(corpo: StaticBody3D, no: Node3D, xf: Transform3D) -> void:
 	var faces := PackedVector3Array()
 	for mi: MeshInstance3D in no.find_children("*", "MeshInstance3D", true, false):
+		Respiro.agora()
 		var local := Transform3D.IDENTITY
 		var n: Node = mi
 		while n != no:
@@ -477,6 +484,7 @@ static func _esc(giro: float, escala: float, p: Vector3) -> Transform3D:
 static func _mato(v: Vale, rng: RandomNumberGenerator, p: Vector3, raio: float, quantos: int) -> void:
 	var tipos := ["q_samambaia", "q_planta_a", "q_planta_b", "q_planta_c", "q_moita", "q_trevo", "q_planta_d", "q_samambaia"]
 	for i in quantos:
+		Respiro.agora()
 		var nome: String = tipos[rng.randi() % tipos.size()]
 		if not v._malhas.has(nome):
 			continue
@@ -498,6 +506,7 @@ static func _forja(v: Node3D, corpo: StaticBody3D, p: Vector3, giro: float) -> v
 	_paredes_desvio(xf_corpo, 1.2, 1.35, 0.495, 0.8)
 	_kit(v, "hopper-high-round", Transform3D(b.scaled(Vector3.ONE * 3.0), p + Vector3(0, 6.1, 0)), ferro, 0.5, 0.25, corpo)
 	for i in 3:
+		Respiro.agora()
 		_kit(v, "pipe-large-long", Transform3D((b * Basis(Vector3(0, 0, 1), PI * 0.5)).scaled(Vector3.ONE * 1.7), p + b * Vector3(2.9, 1.7 + i * 3.4, 1.6)), ferro, 0.55, 0.2, corpo)
 	_kit(v, "pipe-large-valve", Transform3D((b * Basis(Vector3(0, 0, 1), PI * 0.5)).scaled(Vector3.ONE * 1.7), p + b * Vector3(2.9, 11.0, 1.6)), ferro, 0.55, 0.2)
 	_kit(v, "piston-round", Transform3D(b.scaled(Vector3.ONE * 2.6), p + b * Vector3(-4.6, 0, 1.4)), ferro, 0.45, 0.25, corpo)
@@ -518,6 +527,7 @@ static func _forja(v: Node3D, corpo: StaticBody3D, p: Vector3, giro: float) -> v
 	# a esteira (duas peças em fila, saindo da boca), com peças em brasa esfriando
 	var ao_longo := b * Basis(Vector3.UP, PI * 0.5)
 	for i in 2:
+		Respiro.agora()
 		_kit(v, "conveyor-long-sides" if i == 0 else "conveyor-long-stripe-sides", Transform3D(ao_longo.scaled(Vector3.ONE * 3.0), p + b * Vector3(0, 0, -7.0 - i * 6.0)), ferro, 0.4, 0.2)
 	var ce := CollisionShape3D.new()
 	var fe := BoxShape3D.new()
@@ -527,6 +537,7 @@ static func _forja(v: Node3D, corpo: StaticBody3D, p: Vector3, giro: float) -> v
 	corpo.add_child(ce)
 	Obstaculos.registrar_forma(fe, ce.transform, PISO)
 	for i in 4:
+		Respiro.agora()
 		_caixa(v, corpo, Vector3(1.0, 0.5, 1.0), Transform3D(b * Basis(Vector3.UP, i * 0.5), p + b * Vector3(0.2 - i * 0.15, 1.45, -5.4 - i * 2.8)), _luz(FOGO.darkened(0.2 + i * 0.18), 1.6 - i * 0.35), false)
 	# o braço de robô ao lado da esteira: gira devagar de um lado para o outro
 	var braco := _kit(v, "robot-arm-a", Transform3D((b * Basis(Vector3.UP, PI * 0.5)).scaled(Vector3.ONE * 2.2), p + b * Vector3(-3.6, 0, -8.5)), Color(0.85, 0.6, 0.35), 0.45, 0.15, corpo)
@@ -550,6 +561,7 @@ static func _decorar(v: Vale, raiz: Node3D, corpo: StaticBody3D, rng: RandomNumb
 	# (fora do chão de luta)
 	var cogs := ["cog-a", "cog-b", "cog-c", "cog-d", "cog-e"]
 	for dados in [[-17.0, -35.6, 4.4, true], [21.0, -35.6, 4.0, true], [22.0, 35.0, 3.0, false], [34.0, -20.5, 3.4, false], [-4.0, 35.0, 2.6, false]]:
+		Respiro.agora()
 		var em_pe: bool = dados[3]
 		var base := Basis.from_euler(Vector3(PI * 0.5 - 0.3, rng.randf_range(-0.2, 0.2), 0)) if em_pe else Basis.from_euler(Vector3(rng.randf_range(-0.12, 0.12), rng.randf() * TAU, 0.08))
 		var esc: float = dados[2]
@@ -565,6 +577,7 @@ static func _decorar(v: Vale, raiz: Node3D, corpo: StaticBody3D, rng: RandomNumb
 	# ganchos e um ímã pendurados das treliças (os dois guindastes de chão saíram na reforma: eram colunas
 	# finas onde os robôs rodavam em volta)
 	for dados in [[-14.0, -17.0, "crane-magnet"], [12.0, 16.0, "crane-lift"], [28.0, -6.0, "crane-lift"], [-30.0, 27.0, "crane-magnet"]]:
+		Respiro.agora()
 		var alto := teto(dados[0]) - 0.6
 		if String(dados[2]) == "crane-magnet":
 			_kit(raiz, "crane-lift", _esc(0.0, 3.0, aqui(dados[0], alto, dados[1])), ferro, 0.5, 0.2, corpo)
@@ -573,6 +586,7 @@ static func _decorar(v: Vale, raiz: Node3D, corpo: StaticBody3D, rng: RandomNumb
 			_kit(raiz, "crane-lift", _esc(0.0, 3.0, aqui(dados[0], alto, dados[1])), ferro, 0.5, 0.2, corpo)
 	# tubos correndo pelo alto das paredes leste e oeste, com válvulas e uma descida
 	for s: float in [-1.0, 1.0]:
+		Respiro.agora()
 		for i in 14:
 			var z := -MZ + 6.0 + i * 4.4
 			var nome := "pipe-large-valve" if i % 5 == 2 else "pipe-large-long"
@@ -580,9 +594,11 @@ static func _decorar(v: Vale, raiz: Node3D, corpo: StaticBody3D, rng: RandomNumb
 			_kit(raiz, nome, Transform3D(giro_tubo.scaled(Vector3.ONE * 2.2), aqui(s * (MX - 5.5), 6.2, z + (1.1 if nome == "pipe-large-valve" else 0.0))), ferro, 0.5, 0.3, corpo)
 	# colunas de aço do MegaKit encostadas nas paredes compridas
 	for i in 4:
+		Respiro.agora()
 		_megakit(raiz, "Column_MetalSupport" if i % 2 == 0 else "Column_Pipes", Transform3D(Basis(Vector3.UP, -PI * 0.5).scaled(Vector3(2.4, 3.2, 2.4)), aqui(-36.0 + i * 24.0, 0, -MZ + 1.6)), 0.55, 0.35, corpo)
 	# barris e caixas largados pelos cantos
 	for dados in [[-34.0, -32.0], [32.0, -33.0], [-36.0, 31.0], [14.0, -32.0], [-12.0, 33.0], [30.0, 33.0]]:
+		Respiro.agora()
 		for i in rng.randi_range(2, 4):
 			var nome: String = ["Prop_Barrel1", "Prop_Barrel_Large", "Prop_Crate", "Prop_Crate_Large", "Prop_Crate_Tarp", "Prop_Barrel2_Open"][rng.randi() % 6]
 			var q := aqui(float(dados[0]) + rng.randf_range(-3.5, 3.5), 0, float(dados[1]) + rng.randf_range(-3.0, 3.0))
@@ -590,17 +606,21 @@ static func _decorar(v: Vale, raiz: Node3D, corpo: StaticBody3D, rng: RandomNumb
 			_megakit(raiz, nome, Transform3D((Basis(Vector3.UP, rng.randf() * TAU) * tomba).scaled(Vector3.ONE * rng.randf_range(1.5, 2.1)), q + Vector3(0, 0.55 if tomba != Basis.IDENTITY else 0.0, 0)), 0.6, 0.4, corpo)
 	# telas penduradas e avisos perto da porta
 	for dados in [[-13.0, -MZ + 3.0, 0.0], [13.0, -MZ + 3.0, 0.0]]:
+		Respiro.agora()
 		_kit(raiz, "screen-hanging-wide", _esc(dados[2], 3.4, aqui(dados[0], 8.5, dados[1])), ferro, 0.4, 0.2, corpo)
 	for dados in [[-10.5, -MZ + 7.0], [10.5, -MZ + 7.0], [-11.0, -MZ + 13.0], [11.0, -MZ + 13.0]]:
+		Respiro.agora()
 		_kit(raiz, "warning-orange", _esc(rng.randf(), 2.2, aqui(dados[0], 0, dados[1])), Color(0.9, 0.75, 0.55), 0.45, 0.2, corpo)
 	# os cones marcam a saída da porta pelos lados, sem ficar no caminho dos robôs
 	for i in 6:
+		Respiro.agora()
 		var lado_c := -1.0 if i < 3 else 1.0
 		_kit(raiz, "cone", Transform3D(Basis.from_euler(Vector3(PI * 0.5 if i % 3 == 2 else 0.0, rng.randf() * TAU, 0)).scaled(Vector3.ONE * 2.4), aqui(lado_c * (7.0 + (i % 3) * 0.9), 0.35 if i % 3 == 2 else 0.0, -MZ + 3.0 + (i % 3) * 2.6)), Color(0.95, 0.8, 0.6), 0.3, 0.2, corpo)
 	# mato só ao pé das paredes e nos cantos (reforma de 2026-11-20: o mato do meio, a moita grande em volta do
 	# meio e as árvores secas saíram; escondiam os robôs e as árvores eram colunas finas no caminho). Fora
 	# das brechas dos lados e da saída da porta
 	for i in 30:
+		Respiro.agora()
 		var s := 1.0 if rng.randf() < 0.5 else -1.0
 		var q := Vector3.ZERO
 		if rng.randf() < 0.5:
@@ -833,6 +853,7 @@ static func _morro(v: Vale, raiz: Node3D) -> void:
 	var alto := PackedFloat32Array()
 	var ativa := PackedByteArray()  # a coluna tem cara (`cara_ativa`)
 	for ix in nx:
+		Respiro.agora()
 		var lx := x0 + ix * CARA_PASSO
 		var lz := linha(lx)
 		var w1 := aqui(lx, 0, lz + 1.0)
@@ -854,6 +875,7 @@ static func _morro(v: Vale, raiz: Node3D) -> void:
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
 	st.set_smooth_group(0)
 	for ix in nx - 1:
+		Respiro.agora()
 		if ativa[ix] == 0 or ativa[ix + 1] == 0:
 			continue
 		var fora := Vector3(-(linha(x0 + (ix + 1) * CARA_PASSO) - linha(x0 + ix * CARA_PASSO)) / CARA_PASSO, 0, 1).normalized()
@@ -883,6 +905,7 @@ static func _morro(v: Vale, raiz: Node3D) -> void:
 	var dists: Array[float] = [0.0, 0.7, 1.6, 2.8, 4.2]
 	var dd := 6.0
 	while dd <= 70.0:
+		Respiro.agora()
 		dists.append(dd)
 		dd += 2.5
 	var nd := dists.size()
@@ -891,6 +914,7 @@ static func _morro(v: Vale, raiz: Node3D) -> void:
 	var tc := PackedColorArray()
 	var coberto := PackedByteArray()
 	for ix in nx:
+		Respiro.agora()
 		var lx := x0 + ix * CARA_PASSO
 		var topo_p := cara[ix * nf + CARA_FIADAS]
 		var lz0 := topo_p.z - CENTRO.y
@@ -913,6 +937,7 @@ static func _morro(v: Vale, raiz: Node3D) -> void:
 			coberto.append(tapa)
 	var ti := PackedInt32Array()
 	for ix in nx - 1:
+		Respiro.agora()
 		for j in nd - 1:
 			var a := ix * nd + j
 			var b := (ix + 1) * nd + j
@@ -993,6 +1018,7 @@ static func _pedras_do_paredao(v: Vale, raiz: Node3D, mat: Material, cara: Packe
 	# massas encaixadas na cara: uma aqui, outra ali, com a fenda escura entre elas
 	var lx := -OMBRO_LADO_ATE + rng.randf_range(2.0, 6.0)
 	while lx < OMBRO_LADO_ATE - 4.0:
+		Respiro.agora()
 		var ix := clampi(roundi((lx - x0) / CARA_PASSO), 0, pe.size() - 1)
 		var alt_cara := alto[ix] - pe[ix]
 		if alt_cara > 5.0:
@@ -1009,6 +1035,7 @@ static func _pedras_do_paredao(v: Vale, raiz: Node3D, mat: Material, cara: Packe
 	# na beira de cima, meio enterradas na tampa
 	lx = -OMBRO_LADO_DE + rng.randf_range(0.0, 8.0)
 	while lx < OMBRO_LADO_DE:
+		Respiro.agora()
 		var ix := clampi(roundi((lx - x0) / CARA_PASSO), 0, pe.size() - 1)
 		var tam := rng.randf_range(1.2, 2.6)
 		var p := cara[ix * nf + CARA_FIADAS] + Vector3(0, -tam * 0.35, -tam * rng.randf_range(0.3, 0.9))
@@ -1018,6 +1045,7 @@ static func _pedras_do_paredao(v: Vale, raiz: Node3D, mat: Material, cara: Packe
 	# nas pontas da ferradura a cara desce em degraus: massas de rocha encostadas, cada uma da altura da cara
 	# ali, que vão baixando até sumir na encosta (sem elas a ponta era uma rampa lisa de pedra)
 	for lado: float in [-1.0, 1.0]:
+		Respiro.agora()
 		var ax := 49.0 + rng.randf_range(0.0, 2.0)
 		while ax < OMBRO_LADO_ATE - 2.0:
 			var px := ax * lado
@@ -1037,6 +1065,7 @@ static func _pedras_do_paredao(v: Vale, raiz: Node3D, mat: Material, cara: Packe
 	var rf := RandomNumberGenerator.new()
 	rf.seed = 4545
 	for lado: float in [-1.0, 1.0]:
+		Respiro.agora()
 		var ult := -1
 		for ix in pe.size():
 			var cx := x0 + ix * CARA_PASSO
@@ -1067,6 +1096,7 @@ static func _pedras_do_paredao(v: Vale, raiz: Node3D, mat: Material, cara: Packe
 	# o cascalho que caiu da cara no telhado, junto do pé dela: só nos lados do arco e no vão de baixo da cara,
 	# onde não falta painel (no alto e no vão da frente o telhado tem rombos, e a pedra ficaria boiando)
 	for k in 14:
+		Respiro.agora()
 		var qx := rng.randf_range(22.0, 42.0) * (1.0 if rng.randf() < 0.5 else -1.0)
 		var tam := rng.randf_range(0.5, 1.6) * (1.6 if rng.randf() < 0.2 else 1.0)
 		var qz := linha(qx) + rng.randf_range(0.6, maxf(0.8, -MZ + 2.0 * MZ / 8.0 * 3.0 - 0.6 - linha(qx)))
@@ -1084,6 +1114,7 @@ static func _plantas_do_ombro(v: Vale, raiz: Node3D) -> void:
 	var mato := ["q_samambaia", "q_samambaia", "q_planta_a", "q_planta_b", "q_moita", "q_moita_flor", "q_cogumelo", "q_trevo"]
 	var campo := ["q_trevo", "q_trevo_b", "q_planta_c", "q_planta_d", "q_flor_a", "q_flor_c", "q_moita"]
 	for k in 3200:
+		Respiro.agora()
 		var qx := rng.randf_range(-OMBRO_LADO_ATE - 6.0, OMBRO_LADO_ATE + 6.0)
 		var qz := rng.randf_range(-MZ - 135.0, 0.0)
 		var sorte := rng.randf()
@@ -1103,6 +1134,7 @@ static func _plantas_do_ombro(v: Vale, raiz: Node3D) -> void:
 		v._por(nome, Transform3D(Basis(Vector3.UP, giro).scaled(Vector3.ONE * s), Vector3(w.x, PISO + alto_ombro(qx, qz) - 0.05, w.z)))
 	# tufos no telhado, agarrados no pé da cara
 	for k in 26:
+		Respiro.agora()
 		var qx := rng.randf_range(21.0, 44.0) * (1.0 if rng.randf() < 0.5 else -1.0)
 		var nome: String = ["q_samambaia", "q_moita", "q_planta_a", "q_trevo"][rng.randi() % 4]
 		var s := rng.randf_range(0.5, 0.9)
@@ -1133,10 +1165,13 @@ static func montar(v: Vale) -> void:
 	# musgoso e furado escondia os robôs; agora eles se destacam nele
 	var junta := _mat(Color(0.09, 0.09, 0.085), 0.2, 0.05)
 	for k in range(1, 10):
+		Respiro.agora()
 		_caixa(raiz, corpo, Vector3(0.8, 0.04, MZ * 2.0), Transform3D(Basis.IDENTITY, aqui(-MX + k * 10.0, 0.0, 0.0)), junta, false)
 	for k in range(1, 8):
+		Respiro.agora()
 		_caixa(raiz, corpo, Vector3(MX * 2.0, 0.04, 0.8), Transform3D(Basis.IDENTITY, aqui(0.0, 0.0, -MZ + k * 9.5)), junta, false)
 	for ix in 10:
+		Respiro.agora()
 		for iz in 8:
 			var beira := ix == 0 or ix == 9 or iz == 7
 			_caixa(raiz, corpo, Vector3(9.85 - rng.randf() * 0.35, 0.3, 9.35 - rng.randf() * 0.35),
@@ -1144,6 +1179,7 @@ static func montar(v: Vale) -> void:
 				_mat(CONCRETO.darkened(0.12 + rng.randf() * 0.08), 0.14, (0.12 if beira else 0.03) + rng.randf() * 0.05), false)
 	# a parede dos fundos, encostada no morro: tiras de concreto que sobem até o arco, com o vão da porta
 	for i in 12:
+		Respiro.agora()
 		var x0 := -MX + i * (MX * 2.0 / 12.0)
 		var xm := x0 + MX / 12.0
 		var h := maxf(1.0, minf(teto(x0), teto(x0 + MX * 2.0 / 12.0)) + 0.4)
@@ -1157,6 +1193,7 @@ static func montar(v: Vale) -> void:
 	var paineis := ["WallAstra_Straight", "WallAstra_Straight_Divided", "WallBand_Straight", "WallAstra_Straight_Flat_Window", "WallAstra_Straight_Window"]
 	var quebrados := ["WallAstra_Straight_Broken", "WallBand_Straight_Broken"]
 	for fiada in 4:
+		Respiro.agora()
 		for col in 13:
 			var xm := -48.0 + col * 8.0
 			if absf(xm) < PORTA_LARG * 0.5 + 5.0 and fiada < 3:
@@ -1179,6 +1216,7 @@ static func montar(v: Vale) -> void:
 	breu.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	breu.albedo_color = Color(0.012, 0.012, 0.014)
 	for s: float in [-1.0, 1.0]:
+		Respiro.agora()
 		_caixa(raiz, corpo, Vector3(2.4, PORTA_ALT + 3.0, 3.0), Transform3D(Basis.IDENTITY, aqui(s * (PORTA_LARG * 0.5 + 1.2), (PORTA_ALT + 3.0) * 0.5, -MZ)), ferro)
 		# folha: dobradiça no pilar, aberta para dentro só uns 38 graus (sobra uma fresta de 3,4 m no meio)
 		var dobra := aqui(s * PORTA_LARG * 0.5, 0, -MZ + 0.4)
@@ -1217,6 +1255,7 @@ static func montar(v: Vale) -> void:
 	var vaos := 8
 	var comp_vao := MZ * 2.0 / vaos
 	for iz in vaos:
+		Respiro.agora()
 		var zc := -MZ + (iz + 0.5) * comp_vao
 		for k in nseg:
 			var a0 := PI * k / nseg
@@ -1242,6 +1281,7 @@ static func montar(v: Vale) -> void:
 			corpo.add_child(cp)
 	var ferro_arco := _mat(FERRO, 0.5, 0.15)
 	for iz in vaos + 1:
+		Respiro.agora()
 		var zr := -MZ + iz * comp_vao
 		for k in nseg:
 			var a0 := PI * k / nseg
@@ -1257,6 +1297,7 @@ static func montar(v: Vale) -> void:
 	_morro(v, raiz)
 	# a frente aberta: dois pedaços de parede que sobraram nos cantos e a placa da engrenagem no alto
 	for s: float in [-1.0, 1.0]:
+		Respiro.agora()
 		for i in 3:
 			var xm := s * (MX - 4.0 - i * 7.5)
 			var h := maxf(1.5, teto(xm + s * 3.6) - rng.randf_range(0.5, 5.0 + i * 3.0))
@@ -1271,10 +1312,12 @@ static func montar(v: Vale) -> void:
 	_caixa(raiz, corpo, Vector3(12.0, 6.5, 0.5), Transform3D(Basis.from_euler(Vector3(0, 0, 0.05)), aqui(0, ARCO_H - 5.4, MZ + 0.9)), _mat(Color(0.5, 0.3, 0.16), 0.9, 0.2))
 	_kit(raiz, "cog-b", Transform3D((Basis.from_euler(Vector3(PI * 0.5, 0, 0.05))).scaled(Vector3.ONE * 5.0), aqui(0, ARCO_H - 5.4, MZ + 1.5)), Color(0.9, 0.5, 0.25), 0.7, 0.15)
 	for s: float in [-1.0, 1.0]:
+		Respiro.agora()
 		_caixa(raiz, corpo, Vector3(0.5, 6.0, 0.5), Transform3D(Basis(Vector3(0, 0, 1), s * 0.5), aqui(s * 7.6, ARCO_H - 2.2, MZ + 0.6)), ferro_arco, false)
 	# a moldura de vigas enferrujadas na frente: dois montantes inclinados, a travessa e as escoras em X
 	var viga := _mat(Color(0.5, 0.3, 0.17), 0.85, 0.15)
 	for s: float in [-1.0, 1.0]:
+		Respiro.agora()
 		_caixa(raiz, corpo, Vector3(1.3, 17.5, 1.3), Transform3D(Basis(Vector3(0, 0, 1), s * 0.42), aqui(s * 21.5, 8.0, MZ + 0.5)), viga, true, true)
 		_caixa(raiz, corpo, Vector3(1.0, 9.5, 0.9), Transform3D(Basis(Vector3(0, 0, 1), s * -0.95), aqui(s * 9.0, 18.6, MZ + 0.5)), viga)
 		_caixa(raiz, corpo, Vector3(1.0, 9.5, 0.9), Transform3D(Basis(Vector3(0, 0, 1), s * 0.95), aqui(s * 9.0, 18.6, MZ + 0.5)), viga)
@@ -1284,13 +1327,16 @@ static func montar(v: Vale) -> void:
 	# que vão do telhado até o paredão
 	var duto := Color(0.8, 0.78, 0.76)
 	for i in 3:
+		Respiro.agora()
 		_kit(raiz, "pipe-large-long", Transform3D(Basis(Vector3.UP, PI * 0.5).scaled(Vector3.ONE * 3.6), aqui(46.5, 8.0, 4.0 - i * 7.2)), duto, 0.45, 0.3, corpo)
 	_kit(raiz, "hopper-round", Transform3D(Basis.from_euler(Vector3(PI * 0.5, 0, 0)).scaled(Vector3.ONE * 3.8), aqui(46.5, 9.8, 7.6)), duto, 0.5, 0.25, corpo)
 	for i in 5:
+		Respiro.agora()
 		var xc := 14.0 + i * 6.5
 		_fio(raiz, aqui(xc, teto(xc) + 0.4, -4.0 + i * 1.5), aqui(xc + 12.0, 24.0 + i * 1.2, -MZ + COBRE - 4.5), 2.5 + i * 0.6)
 	# duas chaminés altas do lado de fora, soltando fumaça, com um tubo de ferrugem ao pé
 	for i in 2:
+		Respiro.agora()
 		var pc := aqui(-MX - 6.5 - i * 3.4, 0, MZ - 16.0 - i * 2.0)
 		for k in 5:
 			_kit(raiz, "pipe-large-long", Transform3D(Basis(Vector3(0, 0, 1), PI * 0.5).scaled(Vector3.ONE * 2.2), pc + Vector3(1.1, 2.2 + k * 4.4, 0)), Color(0.85, 0.75, 0.7), 0.5, 0.3, corpo)
@@ -1301,6 +1347,7 @@ static func montar(v: Vale) -> void:
 	lampadas.clear()
 	var n_lamp := 0
 	for dados in [[-30.0, -22.0], [0.0, -27.0], [30.0, -22.0], [-34.0, 5.0], [34.0, 5.0], [-14.0, 16.0], [16.0, 14.0], [-30.0, 28.0], [4.0, 30.0], [32.0, 28.0]]:
+		Respiro.agora()
 		n_lamp += 1
 		var pl := aqui(dados[0], minf(ALT - 5.4, teto(dados[0]) - 4.0), dados[1])
 		_fio(raiz, Vector3(pl.x, PISO + teto(dados[0]) - 0.9, pl.z), pl + Vector3(0.02, 0, 0), 0.0)
@@ -1319,6 +1366,7 @@ static func montar(v: Vale) -> void:
 	# a luz de serviço: quatro luzes brancas e largas sobre o chão de luta, sem sombra, para os robôs se lerem
 	# de longe (antes o meio ficava num verde-amarelado escuro, só com as lâmpadas fracas e o sol do rombo)
 	for dados in [[-15.0, -15.0], [15.0, -15.0], [-15.0, 15.0], [15.0, 15.0]]:
+		Respiro.agora()
 		var servico := OmniLight3D.new()
 		servico.light_color = Color(0.93, 0.95, 1.0)
 		servico.light_energy = 0.75
@@ -1329,12 +1377,15 @@ static func montar(v: Vale) -> void:
 		raiz.add_child(servico)
 	# as forjas, ainda acesas: três na parede oeste e duas na leste
 	for z: float in [-22.0, 0.0, 22.0]:
+		Respiro.agora()
 		_forja(raiz, corpo, aqui(-MX + 12.0, 0, z), -PI * 0.5)
 	for z: float in [-12.0, 14.0]:
+		Respiro.agora()
 		_forja(raiz, corpo, aqui(MX - 12.0, 0, z), PI * 0.5)
 	# as duas brechas dos lados, no vão entre as forjas: um buraco escuro na parede do arco, com moldura de ferro
 	# e a fila de lâmpadas em cima, virada para o meio
 	for br: Vector2 in BRECHAS:
+		Respiro.agora()
 		var s := signf(br.x)
 		_caixa(raiz, corpo, Vector3(0.4, BRECHA_ALT + 0.6, BRECHA_LARG + 0.4), Transform3D(Basis.IDENTITY, aqui(br.x + s * 1.3, (BRECHA_ALT + 0.6) * 0.5 - 0.1, br.y)), breu, false)
 		for lado: float in [-1.0, 1.0]:
@@ -1355,14 +1406,17 @@ static func montar(v: Vale) -> void:
 	# quinas onde os robôs se enroscavam): muretas retas em dois anéis em volta do meio, com vãos entre elas,
 	# e uma barricada na frente da porta. O meio fica num círculo livre de uns 10 m
 	for dados in MURETAS:
+		Respiro.agora()
 		var pm := Vector3(dados[0], 0.0, dados[1])
 		_mureta(raiz, corpo, aqui(pm.x, 0, pm.z), dados[2], dados[3], dados[4])
 	# escombros só encostados nas paredes, fora do chão de luta
 	for dados in [[-27.0, -35.0, 1.5], [41.0, 33.0, 1.6], [-21.0, 35.5, 1.3]]:
+		Respiro.agora()
 		_escombros(raiz, corpo, rng, aqui(dados[0], 0, dados[1]), dados[2])
 	# robôs velhos, tomados pelo tempo: caídos pelos cantos, apagados, longe dos caminhos
 	var k := 0
 	for dados in [[-44.0, -31.0, 0.8], [44.0, -27.0, 2.4], [44.0, 27.0, 4.0], [-44.0, 11.0, 1.5], [14.0, 34.5, 5.2], [-30.0, 34.0, 3.1]]:
+		Respiro.agora()
 		# robôs inimigos do próprio projeto (InimigoVisual), um de cada tipo comum, deitados de costas ou de bruços
 		InimigoVisual.forcar_modelo = InimigoVisual.COMUNS[k % InimigoVisual.COMUNS.size()]
 		var velho := InimigoVisual.montar(4400 + k * 13, 1.6, _tex)
@@ -1393,6 +1447,7 @@ static func montar(v: Vale) -> void:
 		k += 1
 	# fios pendurados: uns de treliça a treliça, outros arrebentados
 	for i in 16:
+		Respiro.agora()
 		var x := rng.randf_range(-34.0, 34.0)
 		var z := -MZ + rng.randi_range(1, 6) * 9.5
 		var de := aqui(x, teto(x) - 1.3, z)

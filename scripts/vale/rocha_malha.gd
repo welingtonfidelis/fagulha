@@ -92,6 +92,7 @@ static func rebaixar(mn: Vector3, mx: Vector3, vazio: Callable) -> void:
 		novo = guardado
 	else:
 		for gz in range(gz0, gz1 + 1):
+			Respiro.agora()
 			for gx in range(gx0, gx1 + 1):
 				var x := -Vale.F_META + gx * Vale.F_PASSO
 				var z := -Vale.F_META + gz * Vale.F_PASSO
@@ -106,6 +107,7 @@ static func rebaixar(mn: Vector3, mx: Vector3, vazio: Callable) -> void:
 		# curva), e sem isso a grade aparecia ali por dentro
 		var fundo := {}
 		for chave: Vector2i in novo:
+			Respiro.agora()
 			var m := float(novo[chave])
 			for dz in [-1, 0, 1]:
 				for dx in [-1, 0, 1]:
@@ -113,6 +115,7 @@ static func rebaixar(mn: Vector3, mx: Vector3, vazio: Callable) -> void:
 			fundo[chave] = m
 		novo = fundo
 		for volta in 2:
+			Respiro.agora()
 			var mais := {}
 			for chave: Vector2i in novo:
 				for dz in [-1, 0, 1]:
@@ -126,6 +129,7 @@ static func rebaixar(mn: Vector3, mx: Vector3, vazio: Callable) -> void:
 	if marca.is_empty():
 		marca.resize(Vale.F_N * Vale.F_N)
 	for chave: Vector2i in novo:
+		Respiro.agora()
 		var i := chave.y * Vale.F_N + chave.x
 		if float(novo[chave]) < vale._fora_h[i]:
 			if not antes_do_rebaixo.has(i):

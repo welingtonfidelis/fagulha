@@ -19,6 +19,7 @@ static func rocha(semente: int, talhos: int) -> ArrayMesh:
 		[Vector3.DOWN, Vector3.FORWARD], [Vector3.BACK, Vector3.UP], [Vector3.FORWARD, Vector3.UP]]
 	var planos: Array = []
 	for k in talhos:
+		Respiro.agora()
 		var d := Vector3(rng.randf_range(-1, 1), rng.randf_range(-0.2, 0.9), rng.randf_range(-1, 1)).normalized()
 		planos.append([d, rng.randf_range(0.62, 0.8)])
 	var k1 := Vector3(rng.randf_range(-1, 1), rng.randf_range(-1, 1), rng.randf_range(-1, 1)).normalized()
@@ -27,6 +28,7 @@ static func rocha(semente: int, talhos: int) -> ArrayMesh:
 	var f2 := rng.randf() * TAU
 	var tris := PackedVector3Array()
 	for f: Array in faces:
+		Respiro.agora()
 		var nf: Vector3 = f[0]
 		var u: Vector3 = f[1]
 		var w: Vector3 = nf.cross(u)
@@ -61,6 +63,7 @@ static func rocha(semente: int, talhos: int) -> ArrayMesh:
 	var soma := {}
 	var t := 0
 	while t < tris.size():
+		Respiro.agora()
 		var nt := (tris[t + 2] - tris[t]).cross(tris[t + 1] - tris[t])
 		for q in 3:
 			var ch := Vector3i(roundi(tris[t + q].x * 500.0), roundi(tris[t + q].y * 500.0), roundi(tris[t + q].z * 500.0))
@@ -69,6 +72,7 @@ static func rocha(semente: int, talhos: int) -> ArrayMesh:
 	var nrms := PackedVector3Array()
 	nrms.resize(tris.size())
 	for q in tris.size():
+		Respiro.agora()
 		var ch := Vector3i(roundi(tris[q].x * 500.0), roundi(tris[q].y * 500.0), roundi(tris[q].z * 500.0))
 		nrms[q] = (soma[ch] as Vector3).normalized()
 	var arr := []
@@ -88,6 +92,7 @@ static func montar(v: Vale) -> void:
 	var malhas: Array[ArrayMesh] = []
 	var pontos: Array[PackedVector3Array] = []
 	for k in VARIANTES:
+		Respiro.agora()
 		var m := rocha(31 + k * 7, 3 + k % 3)
 		m.surface_set_material(0, mat)
 		malhas.append(m)
@@ -117,6 +122,7 @@ static func montar(v: Vale) -> void:
 		var rng := RandomNumberGenerator.new()
 		rng.seed = 23
 		for gz in range(2, Vale.F_N - 2):
+			Respiro.agora()
 			for gx in range(2, Vale.F_N - 2):
 				var x := -Vale.F_META + gx * Vale.F_PASSO
 				var z := -Vale.F_META + gz * Vale.F_PASSO
@@ -221,6 +227,7 @@ static func montar(v: Vale) -> void:
 		Cache.gravar("paredoes", {"grupos": grupos, "arbustos": arbustos, "cols": cols, "n_parede": n_parede, "n_pe": n_pe, "n_borda": n_borda})
 	Tempos.marca("  par: sorteio ou cache")
 	for item: Array in cols:
+		Respiro.agora()
 		if CachoeiraAlta.tira_bloco(item[1]):  # o lugar da cachoeira (doc §164)
 			continue
 		_colisao(corpo, item[0], item[1])
@@ -228,6 +235,7 @@ static func montar(v: Vale) -> void:
 	Tempos.marca("  par: borda")
 	print("paredões: %d rochas na falésia da borda" % n_borda)
 	for chave: String in grupos:
+		Respiro.agora()
 		var partes := chave.split("|")
 		var xfs: Array = grupos[chave]
 		xfs = xfs.filter(func(xf: Transform3D) -> bool: return not CachoeiraAlta.tira_bloco(xf.origin))
@@ -257,11 +265,13 @@ static func montar(v: Vale) -> void:
 	if not arbustos.is_empty():
 		var blocos := {}
 		for xf: Transform3D in arbustos:
+			Respiro.agora()
 			var ch := Vector2i(floori(xf.origin.x / 200.0), floori(xf.origin.z / 200.0))
 			if not blocos.has(ch):
 				blocos[ch] = []
 			(blocos[ch] as Array).append(xf)
 		for ch: Vector2i in blocos:
+			Respiro.agora()
 			var xfs: Array = blocos[ch]
 			var centro := Vector3.ZERO
 			for xf: Transform3D in xfs:
