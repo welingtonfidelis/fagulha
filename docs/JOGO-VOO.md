@@ -5880,7 +5880,7 @@ Com `--tempos`, cada `Tempos.marca` mostra quanto a memória cresceu no passo. `
 
 **O que estava acontecendo.** 370 texturas entravam na placa sem compressão (`compress/mode=0`, sem perda), 4 bytes por pixel: uns 545 MB. As maiores eram as da base, com 12 de 2048×2048 e 167 MB, e as do vilarejo, com 25 e 214 MB. O `.import` delas já pede `detect_3d/compress_to=1`, mas a Godot só converte a textura quando o editor abre um material 3D que a usa. Este projeto é importado sem o editor (`--headless --import`), então elas nunca foram convertidas. A base, as árvores e pedras da pasta `q` e o resto também não tinham mipmaps.
 
-**O que mudou.** `tools/comprimir_texturas.py` põe em `compress/mode=2` com `high_quality` as texturas de 11 pastas do mapa: vilarejo, base, `q`, amigos (mural e ícones), acampamentos, ferrugem, comboio, móveis, morcego, Fundição e o desenho do Faísca. São 103 texturas. No PC saem em BC7; no Mac, também em ASTC, que o Mac pede.
+**O que mudou.** `tools/comprimir_texturas.py` põe em `compress/mode=2` com `high_quality` as texturas de 11 pastas do mapa: vilarejo, base, `q`, amigos (mural e ícones), acampamentos, ferrugem, comboio, móveis, morcego, Fundição e o desenho do Faísca. São 103 texturas, em BC7. A importação faz também o ASTC (o projeto liga `import_etc2_astc`), mas as builds de Linux, Windows e Mac levam só o BC7: o Mac com Apple Silicon também lê esse formato.
 - As opacas ganham mipmaps.
 - As que têm recorte pelo alfa (folhas, flores, moita e planta da pasta `q`, com `corte` no `vale_tex.gdshader`) ficam sem mipmaps. Assim o alfa não se mistura de longe e as copas não afinam.
 - Ficam de fora, de propósito: o corpo do robô (`assets/vale/corpo`, sempre de perto, 22 MB), as partículas da Kenney (alfa suave) e as telas do jogo (`assets/ui`).
@@ -5903,7 +5903,7 @@ Com `--tempos`, cada `Tempos.marca` mostra quanto a memória cresceu no passo. `
 - Em três rodadas de antes, cada ponto variou menos de 1 ms. Então a melhora de 3 a 4 ms na base, no mural e na mata é real; o acampamento ficou igual.
 - As fotos de antes e depois saem iguais de perto: mural, piso da base, cascas, acampamento e vilarejo. Só o capim, que mexe com o vento, muda entre elas.
 - O contador `RENDER_TEXTURE_MEM_USED` dá um número absurdo (estoura); o que vale é o `RENDER_VIDEO_MEM_USED`. O tempo de placa por viewport dá 0 no Mac.
-- No disco, as 103 texturas passam de 47 para 152 MB, porque a compressão de placa não vem compactada. No zip da release, crescem só uns 10 MB (de 46 para 56 MB) no Linux e no Windows. A do Mac leva os dois formatos.
+- No disco, as 103 texturas passam de 47 para 152 MB, porque a compressão de placa não vem compactada. No zip da release, crescem só uns 10 MB (de 46 para 56 MB), nos três sistemas.
 - No laptop com placa integrada, a placa usa a memória do computador, então a economia deve contar mais lá. Ainda não foi medido.
 
 ## 176. O cachorrinho galopa e trota sem pular (2026-12-01)
@@ -5918,3 +5918,9 @@ O usuário achou que o cachorro amigo andava saltando com o robô correndo. Ele 
 - **O capim abre em volta dele** como em volta do robô (`cao_capim`, global de shader, 0,2 a 0,75 m). Sem os pulinhos, ele sumia no capim alto. O "feliz" continua com os pulinhos de alegria parado, e a fuga, com o pulinho de jato.
 - `tools/filme_cachorro.gd -- --teste-vale <pasta>/ [--andando] [--quadros N]`, rodado com `--fixed-fps 30`: filma o cachorro de lado, num recorte em volta do chão debaixo dele (o pulo aparece contra o chão parado), e anota a altura do pulo e a velocidade em cada quadro. Os quadros viram GIF de antes e depois.
 - O robô do teste anda pelas ações `frente` e `correr` (`Input.action_press`). O `Armadura.analogico_teste` só diz o quanto o analógico está inclinado, não move o robô.
+
+**A versão 1.3.0** saiu em 2026-12-01, a pedido do usuário. Ela junta as §173 a §176: a abertura no Windows, a tela de carregamento nova, a tela cheia, a memória e o cachorro. Sobe o número do meio porque traz coisa nova (a opção de tela cheia). É uma versão inteira: a cena principal mudou para `scenes/inicio.tscn`, e o pacote do atualizador não leva o `project.godot`. O manifesto vai assinado e sem pacotes, e quem tem a 1.2.0 vê na tela de início "Saiu a 1.3.0: baixe o jogo no GitHub".
+- Os pacotes cresceram uns 10 MB cada (Linux 147 MB, Windows 157 MB, Mac 180 MB) com as texturas comprimidas. Instalado, o jogo ocupa uns 105 MB a mais.
+- O LEIA-ME agora explica a tela cheia e o aviso de versão inteira.
+- `tools/publicar_atualizacao.py` confere antes pelo git se uma base pode receber pacote (o `project.godot` e o `atualizacao.gd`). Antes, ele baixava a base inteira do GitHub (uns 450 MB) só para descobrir que não servia.
+- Release: https://github.com/welingtonfidelis/fagulha/releases/tag/v1.3.0.

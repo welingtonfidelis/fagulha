@@ -94,8 +94,8 @@ def pegar_base(b):
     return {s: achar(n) for _, s, n in SISTEMAS}
 
 
-def serve(b, texto_projeto, motor, bases_arquivos):
-    """Por que a base `b` não serve para pacote ("" se serve)."""
+def serve_pelo_git(b, texto_projeto):
+    """O que dá para saber só pelo git, antes de baixar a base ("" se pode servir)."""
     if num(b) < num(PRIMEIRA):
         return f"a {b} não tem o atualizador"
     antigo = git("show", f"v{b}:project.godot")
@@ -105,6 +105,14 @@ def serve(b, texto_projeto, motor, bases_arquivos):
         return "o project.godot mudou desde ela"
     if git("diff", "--quiet", f"v{b}", "--", "scripts/atualizacao.gd").returncode != 0:
         return "o scripts/atualizacao.gd mudou desde ela"
+    return ""
+
+
+def serve(b, texto_projeto, motor, bases_arquivos):
+    """Por que a base `b` não serve para pacote ("" se serve)."""
+    motivo = serve_pelo_git(b, texto_projeto)
+    if motivo:
+        return motivo
     macos = bases_arquivos["macos"].parent.parent / "MacOS"
     mac = next(macos.iterdir(), None) if macos.exists() else None
     if mac:
@@ -140,8 +148,11 @@ def main():
     pacotes = {}
     for b in bases:
         print(f"base {b}:")
-        arquivos = pegar_base(b)
-        motivo = serve(b, texto, motor, arquivos)
+        # o que o git já diz vem antes: sem pacote possível, a base (centenas de MB) nem é baixada
+        motivo = serve_pelo_git(b, texto)
+        if not motivo:
+            arquivos = pegar_base(b)
+            motivo = serve(b, texto, motor, arquivos)
         if motivo:
             print(f"  sem pacote: {motivo} (quem tem a {b} vai baixar o jogo inteiro)")
             continue
