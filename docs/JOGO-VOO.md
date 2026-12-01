@@ -5935,3 +5935,10 @@ O usuário achou o mergulhador estranho na água: parecia enfiado na terra perto
 - O nado em roda, a entrada na água e a festa continuam iguais.
 - **Fotos:** `tools/fotos_mergulhador.gd` mostra ele de lado, de frente, de trás, chegando da base, de longe e nadando. No log sai a altura do chão e da água na linha em que ele está virado.
 - **Testes:** a mudança fez falhar o ponto do tiro na água do `--teste-vale`. Nesse ponto o robô fica na margem do lado da base e atira na lagoa, e o mergulhador agora senta bem na frente da mira. Com colega na mira, o tiro não sai (§170). O teste passou a esconder os colegas só durante esse tiro, e o resultado diz quantos tiros ficaram presos por colega na mira.
+
+**A versão 1.3.1** saiu em 2026-12-01, a pedido do usuário. Ela leva a §177 (o mergulhador na beira) e sobe só o último número, porque é correção. É a primeira que chega pelo próprio jogo:
+
+- O `project.godot` (fora a versão), o `scripts/atualizacao.gd` e o motor são os da 1.3.0, então há um pacote para cada sistema sobre a 1.3.0. Os três têm 165 KB, com os mesmos dois scripts (`amigo_robo` e `testes_vale`).
+- Quem tem a 1.2.0 continua com o aviso para baixar o jogo inteiro.
+- A base 1.3.0 do `publicar_atualizacao.py` saiu dos arquivos da release que já estavam no Mac, conferidos pelo sha256, sem baixar do GitHub (`build/bases/1.3.0/`).
+- Release: https://github.com/welingtonfidelis/fagulha/releases/tag/v1.3.1.
