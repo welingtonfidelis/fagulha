@@ -237,8 +237,9 @@ func _rodar() -> void:
 	var feitos := 0
 	var tentativas := 0
 	var divididas := 0
-	_dizer("CACA área (%.0f, %.0f) a (%.0f, %.0f), hora %.1f, %s" % [area.position.x, area.position.y, area.end.x,
-		area.end.y, hora, RenderingServer.get_video_adapter_name()])
+	var atu := get_node_or_null("/root/Atualizacao")
+	_dizer("CACA área (%.0f, %.0f) a (%.0f, %.0f), hora %.1f, %s, jogo %s" % [area.position.x, area.position.y, area.end.x,
+		area.end.y, hora, RenderingServer.get_video_adapter_name(), atu.get("versao") if atu else "?"])
 	while feitos < pontos and tentativas < pontos * 6:
 		tentativas += 1
 		var x := rng.randf_range(area.position.x, area.end.x)

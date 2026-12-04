@@ -5966,3 +5966,14 @@ O usuário viu no outro jogo (Relatório Final, doc §40 de lá) bolas brancas p
   - no buffer de cor antes do tonemap, os NaN, infinitos e negativos. Quem conta é um efeito de compositor com um compute shader, que olha os bits e não o `isnan`.
   - Com `--dividir`, ela esconde um shader de cada vez e diz qual deles some com o defeito. Exige `--teste-vale`, que deixa o jogo salvo de fora: as primeiras voltas, sem ele, gravaram no save do Mac (um acampamento da planície ficou liberado).
 - **Rodar numa build exportada:** o executável ignora `-s`. A ferramenta entra por um `override.cfg` ao lado dele, como autoload (`[autoload]` `CacaNan="*/caminho/caca_nan.gd"`). Com `XDG_DATA_HOME` apontando para uma pasta de teste, o `user://` fica separado, e o save e a atualização do jogo instalado não são tocados. As builds de teste rodaram numa pasta à parte no PC, apagada depois.
+
+**A versão 1.3.2** saiu em 2026-12-04, a pedido do usuário. Ela leva a §178 (os pontinhos pretos no capim) e sobe só o último número, porque é correção. Chega pelo próprio jogo a quem tem a 1.3.0 ou a 1.3.1 inteira:
+
+- Sobre a 1.3.0, o pacote tem 166 KB (os scripts da 1.3.1 e os dois shaders); sobre a 1.3.1, 756 bytes (só os shaders, por diferença). Os três sistemas têm o mesmo pacote.
+- A base 1.3.1 do `publicar_atualizacao.py` foi baixada da release (os três pacotes, 485 MB), com o sha256 conferido com o do GitHub. A 1.3.0 já estava no Mac.
+- **Conferido no PC antes de publicar**, com uma release falsa em 127.0.0.1 (`--atualizacao-teste`) e o `user://` à parte:
+  - as duas bases baixaram, aplicaram e abriram como 1.3.2;
+  - a base 1.3.0 do PC (o mesmo arquivo da release) com o pacote: 1 pixel preto em 60 vistas, a 1,7 km, contra 23 vistas na 1.3.1;
+  - a base 1.3.1 com o pacote: 2 pixels pretos em uma de 36 vistas, a 1,6 km.
+- A bateria do vale passou (118 pontos).
+- Release: https://github.com/welingtonfidelis/fagulha/releases/tag/v1.3.2.
