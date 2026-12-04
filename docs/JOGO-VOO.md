@@ -5942,3 +5942,27 @@ O usuário achou o mergulhador estranho na água: parecia enfiado na terra perto
 - Quem tem a 1.2.0 continua com o aviso para baixar o jogo inteiro.
 - A base 1.3.0 do `publicar_atualizacao.py` saiu dos arquivos da release que já estavam no Mac, conferidos pelo sha256, sem baixar do GitHub (`build/bases/1.3.0/`).
 - Release: https://github.com/welingtonfidelis/fagulha/releases/tag/v1.3.1.
+
+## 178. Os pontinhos pretos no capim (2026-12-04)
+
+O usuário viu no outro jogo (Relatório Final, doc §40 de lá) bolas brancas piscando e disse que o Fagulha tinha a mesma falha. Lá a causa era a placa da NVIDIA com MSAA 4x: num triângulo fino, o valor que vem dos vértices é lido fora do triângulo e sai muito longe do que devia. Um `pow` de negativo dava NaN, e o glow espalhava o NaN numa bola. O Fagulha também usa MSAA 4x e glow, então a caça foi a mesma, medida no próprio PC.
+
+![Doze pontinhos do capim na build de antes, no PC, ampliados 4 vezes](visual/capim_pontos_pretos.jpg)
+
+- **A causa:** o capim (`vale_capim.gdshader`) leva do vértice a altura na folha (`alt`), a rajada e a mistura com o capim de longe. Numa folha fina, ou encolhendo para sumir na borda do capim, esses valores eram lidos fora do triângulo e passavam muito de 0 a 1. A cor da folha usa `alt` ao cubo, então saía negativa: um pixel preto puro no meio do verde, que pisca com o vento.
+- **A correção:** os três presos entre 0 e 1 no começo do `fragment()`. A flor do platô (`vale_flor`) tem o mesmo balanço e a mesma conta, e foi presa também.
+- **No PC (RTX 3060 Ti), a mesma volta nas duas builds:** 10 pontos do vale de dia, 6 de noite e 8 na Terra Nova, 6 vistas em cada um (144 vistas), do chão até 60 m de altura:
+
+| Build | Pixels pretos na imagem | Pixels negativos no buffer | NaN ou infinito |
+|---|---|---|---|
+| antes | 116, em 34 vistas | 2675, em 102 vistas | nenhum |
+| depois | 3, em 3 vistas (todos a mais de 580 m) | 66, em 15 vistas | nenhum |
+
+- Em todas as vistas divididas da build de antes, só esconder o capim zerava o defeito.
+- No Mac os pontinhos também aparecem (pretos 57 e negativos 525 em 18 vistas, contra 0 e 4 depois).
+- **A bola branca do outro jogo não apareceu aqui.** Em nenhuma das 288 vistas houve NaN ou infinito no buffer, nem no vale de dia, nem de noite, nem na Terra Nova. Os negativos do capim viram ponto preto, não bola. Se o usuário lembrar onde viu a bola no Fagulha, a ferramenta vai lá com `--area` e `--hora`.
+- **A ferramenta:** `tools/caca_nan.gd` (cena `tools/caca_nan.tscn`). Ela leva o robô a pontos sorteados (`--area=x0,z0,x1,z1`, `--hora=H`, `--pontos=N`) e conta duas coisas em cada vista:
+  - na imagem, os pixels pretos cercados de claro;
+  - no buffer de cor antes do tonemap, os NaN, infinitos e negativos. Quem conta é um efeito de compositor com um compute shader, que olha os bits e não o `isnan`.
+  - Com `--dividir`, ela esconde um shader de cada vez e diz qual deles some com o defeito. Exige `--teste-vale`, que deixa o jogo salvo de fora: as primeiras voltas, sem ele, gravaram no save do Mac (um acampamento da planície ficou liberado).
+- **Rodar numa build exportada:** o executável ignora `-s`. A ferramenta entra por um `override.cfg` ao lado dele, como autoload (`[autoload]` `CacaNan="*/caminho/caca_nan.gd"`). Com `XDG_DATA_HOME` apontando para uma pasta de teste, o `user://` fica separado, e o save e a atualização do jogo instalado não são tocados. As builds de teste rodaram numa pasta à parte no PC, apagada depois.

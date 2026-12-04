@@ -27,11 +27,15 @@ void vertex() {
 }
 
 void fragment() {
-	vec3 verde = vec3(0.13, 0.30, 0.08) * mix(0.80, 1.16, alt);
-	vec3 base = mix(verde, cor, petala);
-	base += vec3(0.02, 0.025, 0.01) * rajada * alt;  // a rajada clareia a ponta
+	float a = clamp(alt, 0.0, 1.0);  // presos: com MSAA saíam do triângulo, como no capim (doc §178)
+	float rj = clamp(rajada, 0.0, 1.0);
+	float pt = clamp(petala, 0.0, 1.0);
+	vec3 cr = clamp(cor, 0.0, 1.0);
+	vec3 verde = vec3(0.13, 0.30, 0.08) * mix(0.80, 1.16, a);
+	vec3 base = mix(verde, cr, pt);
+	base += vec3(0.02, 0.025, 0.01) * rj * a;  // a rajada clareia a ponta
 	ALBEDO = base;
-	EMISSION = cor * 0.3 * petala;  // um brilho próprio na pétala, para ela não sumir na sombra
+	EMISSION = cr * 0.3 * pt;  // um brilho próprio na pétala, para ela não sumir na sombra
 	ROUGHNESS = 0.85;
 	SPECULAR = 0.0;
 }
